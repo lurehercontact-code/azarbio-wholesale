@@ -1,0 +1,12 @@
+.wrangler/
+node_modules/
+.env*
+.dev.vars*
+*.sql
+*backup*
+*before*
+catalog-candidate.json
+prepare-catalog.mjs
+prepare-root.mjs
+old-wrangler.jsonc
+*.log

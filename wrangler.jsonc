@@ -1,0 +1,43 @@
+{
+  "name": "azarbio-pages",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "azarbio.store/gros*",
+      "zone_name": "azarbio.store"
+    },
+    {
+      "pattern": "www.azarbio.store/gros*",
+      "zone_name": "azarbio.store"
+    },
+    {
+      "pattern": "azarbio.store/details*",
+      "zone_name": "azarbio.store"
+    },
+    {
+      "pattern": "www.azarbio.store/details*",
+      "zone_name": "azarbio.store"
+    },
+    {
+      "pattern": "azarbio.store/*",
+      "zone_name": "azarbio.store"
+    },
+    {
+      "pattern": "www.azarbio.store/*",
+      "zone_name": "azarbio.store"
+    }
+  ],
+  "services": [
+    {
+      "binding": "CRM",
+      "service": "vitamor-azarbio-crm"
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

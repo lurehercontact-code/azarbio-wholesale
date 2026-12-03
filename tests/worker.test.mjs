@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+const origin='https://azarbio.store';
+const c={brand_id:'azarbio',revision:2,config:{shipping:{base:0,freeAbove:null,cities:[]}},offers:[{external_code:'2.5KG',price:45100,quantity:2500,available:3},{external_code:'5KG',price:74900,quantity:5000,available:2},{external_code:'10KG',price:139900,quantity:10000,available:0}]};
+const payload={name:'Mock',phone:'0600000000',city:'Mock',offer_package:'2.5KG',revision:2,event_id:'mock-event-id',consent_order:'yes'};
+let submitted;
+const env={CRM:{async fetch(r){if(r.method==='GET')return Response.json(c);submitted=await r.json();assert.equal(new URL(r.url).pathname,'/api/storefront/azarbio/checkout');assert.equal(r.headers.get('origin'),'https://www.azarbio.store');return Response.json({ok:true,order_id:'mock-order',order_total:451});}}};
+const req=(body=payload,from=origin)=>new Request(origin+'/gros/order',{method:'POST',headers:{origin:from,'content-type':'application/json'},body:JSON.stringify(body)});
+test('render actual catalog prices, no shipping, no inactive offer card',async()=>{const r=await worker.fetch(new Request(origin+'/gros'),env);assert.equal(r.status,200);const h=await r.text();assert.match(h,/451 DH/);assert.doesNotMatch(h,/التوصيل|promoBox|sumShipping|clientPromoDeadline/);assert.doesNotMatch(h,/data-offer="10KG"/);assert.match(h,/1114950737910507/);for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1]);});
+test('submit direct native checkout with only Azarbio code',async()=>{const r=await worker.fetch(req(),env);assert.equal(r.status,200);assert.deepEqual(submitted.items,[{offer_package:'2.5KG',count:1}]);assert.equal(submitted.event_id,payload.event_id);assert.equal(submitted.shipping_centimes,undefined);assert.equal((await r.json()).order_id,'mock-order');});
+test('reject cross-origin and Vitamor codes',async()=>{assert.equal((await worker.fetch(req(payload,'https://other.example'),env)).status,403);assert.equal((await worker.fetch(req({...payload,offer_package:'300G'}),env)).status,400);});
+test('no success without durable receipt',async()=>{const bad={CRM:{fetch:r=>Promise.resolve(Response.json(r.method==='GET'?c:{ok:true}))}};assert.equal((await worker.fetch(req(),bad)).status,502);});
