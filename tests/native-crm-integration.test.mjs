@@ -1,23 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {storeFixture} from '../../cod-crm-cloudflare/tests/helpers/storefront-db.mjs';
-import {storefrontPublic} from '../../cod-crm-cloudflare/src/storefront.js';
-import {ingest} from '../../cod-crm-cloudflare/src/domain.js';
-import {admitSubmitter,recordSubmitter} from '../../cod-crm-cloudflare/src/submitters.js';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import worker from '../src/index.js';
-test('real native CRM checkout plus independent worker creates durable orders for every wholesale offer',async()=>{
-const f=await storeFixture(),raw=f.DB.raw,config=fs.readFileSync(new URL('../catalog-fix-candidate.json',import.meta.url),'utf8');
-raw.prepare("UPDATE offers SET external_code='2500G' WHERE brand_id='azarbio' AND id='azarbio-2500g'").run();
-raw.prepare("INSERT INTO storefronts(brand_id,slug,draft,draft_revision,published,published_revision,updated_at,updated_by) VALUES('azarbio','azarbio',?,2,?,2,?,'owner')").run(config,config,new Date().toISOString());
-raw.prepare("INSERT INTO sources(id,brand_id,name,url,secret_hash,active) VALUES('storefront-azarbio','azarbio','AzarBio','https://azarbio.store','local-only',1)").run();
-raw.prepare("INSERT INTO movements(id,sku,kind,delta,reason,actor) VALUES(?,'fruits-mix','opening',100000,'Local checkout verification','owner')").run(crypto.randomUUID());
-const deps={body:r=>r.json(),ingest,admitSubmitter,recordSubmitter},env={CRM:{fetch:async r=>{try{return await storefrontPublic(r,f.env,new URL(r.url),deps);}catch(e){return Response.json({ok:false,error:e.message},{status:e.status||500});}}}};
-let i=0;
-for(const [code,grams,amount] of [['2500G',2500,449],['5KG',5000,749],['10KG',10000,1399]]){
- const b={name:'TEST local only',phone:'060000000'+(++i),city:'Casablanca',offer_package:code,revision:2,event_id:crypto.randomUUID(),consent_order:'yes'};
- const submit=()=>worker.fetch(new Request('https://azarbio.store/gros/order',{method:'POST',headers:{origin:'https://azarbio.store','content-type':'application/json'},body:JSON.stringify(b)}),env);
- const r=await submit(),j=await r.json();assert.equal(r.status,200,JSON.stringify(j));assert(j.order_id);assert.equal(j.order_total,amount);const order=raw.prepare('SELECT brand_id,total,shipping,source_id FROM orders WHERE id=?').get(j.order_id);assert.equal(order.brand_id,'azarbio');assert.equal(order.total,amount*100);assert.equal(order.shipping,0);assert.equal(order.source_id,'storefront-azarbio');const item=raw.prepare('SELECT quantity FROM order_items WHERE order_id=?').get(j.order_id);assert.equal(item.quantity,grams);const receipt=raw.prepare("SELECT order_id FROM storefront_receipts WHERE brand_id='azarbio' AND event_id=?").get(b.event_id);assert.equal(receipt.order_id,j.order_id);const retry=await (await submit()).json();assert.equal(retry.order_id,j.order_id);assert.equal(retry.duplicate,true);
-}
-assert.equal(raw.prepare("SELECT COUNT(*) n FROM orders WHERE brand_id='azarbio'").get().n,3);console.log('3 durable local CRM orders, 3 idempotent retries, no production mutation');
+
+test('native CRM persists every offer, attribution and linked funnel; retries are idempotent',async()=>{
+ const root=process.env.AZARBIO_CRM_WORKSPACE?pathToFileURL(path.resolve(process.env.AZARBIO_CRM_WORKSPACE)+path.sep):new URL('../../cod-crm-cloudflare/',import.meta.url);
+ assert(fs.existsSync(new URL('tests/helpers/storefront-db.mjs',root)),'Set AZARBIO_CRM_WORKSPACE to the native CRM checkout; this gate must not use a mocked backend.');
+ const [{storeFixture},{storefrontPublic},{ingest},{admitSubmitter,recordSubmitter},{storefrontStats}]=await Promise.all([
+  import(new URL('tests/helpers/storefront-db.mjs',root)),import(new URL('src/storefront.js',root)),import(new URL('src/domain.js',root)),import(new URL('src/submitters.js',root)),import(new URL('src/storefront-stats.js',root))
+ ]);
+ const previousFetch=globalThis.fetch;globalThis.fetch=()=>{throw Error('External network forbidden in native integration test');};
+ const f=await storeFixture(),raw=f.DB.raw;
+ try{
+  // Synthetic published config only; never read release backups or production SQL.
+  const config=structuredClone(f.config);config.name='AzarBio';config.shipping={base:0,freeAbove:null,cities:[]};config.coupons=[];config.offerEdits=[];
+  config.products=[{...config.products[0],id:'azarbio-fruits',visible:true,comingSoon:false,offerCodes:['2500G','5KG','10KG']}];
+  raw.prepare("UPDATE offers SET external_code='2500G' WHERE brand_id='azarbio' AND id='azarbio-2500g'").run();
+  raw.prepare("INSERT INTO storefronts(brand_id,slug,draft,draft_revision,published,published_revision,updated_at,updated_by) VALUES('azarbio','azarbio',?,2,?,2,?,'owner')").run(JSON.stringify(config),JSON.stringify(config),new Date().toISOString());
+  raw.prepare("INSERT OR IGNORE INTO sources(id,brand_id,name,url,secret_hash,active) VALUES('storefront-azarbio','azarbio','AzarBio','https://azarbio.store','local-only',1)").run();
+  raw.prepare("INSERT INTO movements(id,sku,kind,delta,reason,actor) VALUES(?,'fruits-mix','opening',100000,'Isolated integration test','owner')").run(crypto.randomUUID());
+  const deps={body:r=>r.json(),ingest,admitSubmitter,recordSubmitter},env={CRM:{fetch:async r=>{try{return await storefrontPublic(r,f.env,new URL(r.url),deps);}catch(e){return Response.json({ok:false,error:e.message},{status:e.status||500});}}}};
+  const post=(endpoint,body)=>worker.fetch(new Request('https://azarbio.store/gros/'+endpoint,{method:'POST',headers:{origin:'https://azarbio.store','content-type':'application/json'},body:JSON.stringify(body)}),env);
+  let i=0;
+  for(const [code,grams,amount]of [['2500G',2500,449],['5KG',5000,749],['10KG',10000,1399]]){
+   const session=crypto.randomUUID();
+   for(const event of ['visit','view_product','begin_checkout']){
+    const b={event,id:crypto.randomUUID(),session_id:session,product_id:event==='view_product'?code:''};
+    assert.equal((await post('events',b)).status,200);
+    assert.equal((await post('events',b)).status,200);
+   }
+   const body={name:'Synthetic integration',phone:'060000000'+(++i),city:'Casablanca',offer_package:code,revision:2,event_id:crypto.randomUUID(),session_id:session,consent_order:'yes',utm_source:'meta',campaign_id:'synthetic-campaign',adset_id:'synthetic-adset',ad_id:'synthetic-ad',order_total:1};
+   const response=await post('order',body),result=await response.json();assert.equal(response.status,200,JSON.stringify(result));assert.equal(result.event_id,body.event_id);assert.equal(result.order_total,amount);
+   const order=raw.prepare('SELECT brand_id,total,shipping,source_id,utm,ad_id FROM orders WHERE id=?').get(result.order_id);assert.equal(order.brand_id,'azarbio');assert.equal(order.source_id,'storefront-azarbio');assert.equal(order.total,amount*100);assert.equal(order.shipping,0);assert.equal(JSON.parse(order.utm).campaign_id,body.campaign_id);assert.equal(JSON.parse(order.utm).adset_id,body.adset_id);assert.equal(order.ad_id,body.ad_id);
+   assert.equal(raw.prepare('SELECT quantity FROM order_items WHERE order_id=?').get(result.order_id).quantity,grams);
+   const receipt=raw.prepare("SELECT order_id,payload FROM storefront_receipts WHERE brand_id='azarbio' AND event_id=?").get(body.event_id);assert.equal(receipt.order_id,result.order_id);assert.equal(JSON.parse(receipt.payload).session_id,session);
+   const retry=await(await post('order',body)).json();assert.equal(retry.order_id,result.order_id);assert.equal(retry.event_id,body.event_id);assert.equal(retry.duplicate,true);
+  }
+  assert.equal(raw.prepare("SELECT COUNT(*) n FROM orders WHERE brand_id='azarbio'").get().n,3);
+  assert.equal(raw.prepare("SELECT COUNT(*) n FROM storefront_events WHERE brand_id='azarbio'").get().n,9);
+  const stats=await storefrontStats(f.DB,'azarbio');assert.equal(stats.funnel.visited_sessions,3);assert.equal(stats.funnel.checkout_sessions,3);assert.equal(stats.funnel.ordered_sessions,3);assert.equal(stats.funnel.linked_orders,3);assert.equal(stats.funnel.unlinked_orders,0);assert.equal(stats.funnel.conversion_rate,100);
+  assert.equal(raw.prepare("SELECT COUNT(*) n FROM orders WHERE brand_id='vitamor'").get().n,0);
+ }finally{raw.close();globalThis.fetch=previousFetch;}
 });

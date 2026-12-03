@@ -1,5 +1,6 @@
 import renderPage from './page-meta.js';
 import legacy from './legacy-proxy.js';
+import {storefrontEvents} from './events.js';
 const CRM='https://www.azarbio.store';
 const CODES=new Set(['2500G','5KG','10KG']);
 const HTTPS_HOSTS=new Set(['azarbio.store','www.azarbio.store']);
@@ -34,12 +35,13 @@ async function checkout(req,env,url){
  // Do not reject an old revision at the gateway: native checkout validates
  // revision for new orders and replays existing durable receipts on retry.
  const payload={name:b.name,phone:b.phone,city:b.city,address:'',items:[{offer_package:b.offer_package,count:1}],event_id:b.event_id,revision:b.revision,capture_mode:'order',notes:'AzarBio · commande de gros',...Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','ad_id','ad_name','adset_id','adset_name','campaign_id','video_name','referrer','landing_page'].map(k=>[k,String(b[k]||'').slice(0,500)]))};
+ payload.session_id=typeof b.session_id==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(b.session_id)?b.session_id:'';
  const headers=new Headers({'Content-Type':'application/json','Accept':'application/json','Origin':CRM});
  for(const k of ['cookie','user-agent','cf-connecting-ip']){const v=req.headers.get(k);if(v)headers.set(k,v);}
  const r=await env.CRM.fetch(new Request(CRM+'/api/storefront/azarbio/checkout',{method:'POST',headers,body:JSON.stringify(payload)}));
  let j;try{j=await r.json();}catch{return json({ok:false,error:'upstream_error'},502);}
- if(!r.ok||j.ok!==true||!j.order_id||!Number.isFinite(j.order_total))return json({ok:false,error:r.status===409&&b.revision!==c.revision?'price_changed':j.error==='duplicate_phone'?'duplicate_phone':j.error==='Téléphone marocain invalide'?'invalid_phone':j.error==='Article invalide'?'invalid_offer':r.status===429?'too_many_requests':'upstream_error'},r.ok?502:r.status);
- const out=json({ok:true,order_id:j.order_id,order_total:j.order_total,duplicate:j.duplicate===true});
+ if(!r.ok||j.ok!==true||typeof j.order_id!=='string'||!j.order_id||!Number.isFinite(j.order_total)||j.order_total<0)return json({ok:false,error:r.status===409&&b.revision!==c.revision?'price_changed':j.error==='duplicate_phone'?'duplicate_phone':j.error==='Téléphone marocain invalide'?'invalid_phone':j.error==='Article invalide'?'invalid_offer':r.status===429?'too_many_requests':'upstream_error'},r.ok?502:r.status);
+ const out=json({ok:true,order_id:j.order_id,order_total:j.order_total,event_id:b.event_id,duplicate:j.duplicate===true});
  const cookies=r.headers.getSetCookie?.()||[];
  for(const cookie of cookies)out.headers.append('Set-Cookie',cookie);
  if(!cookies.length&&r.headers.get('Set-Cookie'))out.headers.append('Set-Cookie',r.headers.get('Set-Cookie'));
@@ -48,6 +50,7 @@ async function checkout(req,env,url){
 }
 async function route(req,env,url){
  const p=url.pathname;
+ if(p==='/gros/events')return storefrontEvents(req,env,url);
  if(p==='/details'||p==='/details/')return legacy.fetch(req,env);
  if(p==='/gros/order'){try{return await checkout(req,env,url);}catch{return json({ok:false,error:'upstream_unavailable'},503);}}
  if(p.startsWith('/gros/assets/'))return env.ASSETS.fetch(req);

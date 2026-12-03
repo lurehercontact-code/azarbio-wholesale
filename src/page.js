@@ -239,7 +239,7 @@ export default function handler(req, res, catalog) {
             <p class="small">إذا بغيتي غير تعدل شي معلومة، تواصل معنا بدل ما تعاود الطلب.</p>
             <a href="https://wa.me/212708101099?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B1%D8%A7%D8%B3%D9%84%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20AzarBio%20%D9%84%D9%84%D8%AC%D9%85%D9%84%D8%A9.%20%D8%A8%D8%BA%D9%8A%D8%AA%20%D9%86%D8%B9%D8%AF%D9%84%20%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%20%D8%AF%D9%8A%D8%A7%D9%84%D9%8A" target="_blank" rel="noopener">تعديل الطلب عبر واتساب</a>
           </div>
-          <form id="leadForm" novalidate${pendingOrder.active ? ' style="display:none"' : ""}>
+          <form id="leadForm" data-clarity-mask="true" novalidate${pendingOrder.active ? ' style="display:none"' : ""}>
             <input type="hidden" name="offer_package" id="offerPackage" value="${first}">
             <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="form-grid">
@@ -296,6 +296,7 @@ export default function handler(req, res, catalog) {
     (function(){
       var offers=${JSON.stringify(OFFERS)},revision=${catalog.revision},loadedAt=Date.now(),current='${first}',sending=false;
       var form=document.getElementById('leadForm'),cards=[].slice.call(document.querySelectorAll('.offer-card')),offerInput=document.getElementById('offerPackage'),offerSelect=document.getElementById('offerSelect'),submitBtn=document.getElementById('submitBtn'),status=document.getElementById('formStatus'),successModal=document.getElementById('successModal'),successClose=document.getElementById('successClose'),pendingNotice=document.getElementById('pendingOrderNotice');
+      function track(method,...args){try{return window.AzarBioTracking?.[method](...args)}catch(_){}}
 
       function money(v){return (Math.round(v*10)/10).toString().replace('.0','')+' DH'}
       function updateSummary(){
@@ -322,14 +323,18 @@ async function orderEventId(data){
  return id;
 }
       form.addEventListener('submit',async function(event){
-        event.preventDefault();if(sending)return;clearStatus();if(!form.reportValidity())return;if(!validPhone(form.phone.value)){showStatus('المرجو إدخال رقم هاتف مغربي صحيح يبدأ بـ 06 أو 07.','error');form.phone.focus();return}sending=true;submitBtn.disabled=true;submitBtn.textContent='جاري تسجيل الطلب...';
+        event.preventDefault();if(sending)return;clearStatus();if(!form.reportValidity())return;if(!validPhone(form.phone.value)){showStatus('المرجو إدخال رقم هاتف مغربي صحيح يبدأ بـ 06 أو 07.','error');track('error','invalid_phone',current);form.phone.focus();return}sending=true;submitBtn.disabled=true;submitBtn.textContent='جاري تسجيل الطلب...';
         try{
           var data=Object.fromEntries(new FormData(form).entries()),params=new URLSearchParams(location.search);
           data.source='AzarBio - Landing V3 Short Form';data.utm_source=params.get('utm_source')||'';data.utm_medium=params.get('utm_medium')||'';data.utm_campaign=params.get('utm_campaign')||'';data.utm_content=params.get('utm_content')||'';data.utm_term=params.get('utm_term')||'';data.landing_page=location.href;data.client_elapsed_ms=String(Date.now()-loadedAt);
-          data.revision=revision;data.event_id=await orderEventId(data);['ad_id','ad_name','adset_id','adset_name','campaign_id','video_name'].forEach(function(k){data[k]=params.get(k)||''});data.referrer=document.referrer;var response=await fetch('/gros/order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(data)}),result={};try{result=await response.json()}catch(e){}
-          if(!response.ok||result.ok!==true||result.ignored||!result.order_id)throw new Error(result.error||'submit_failed');
+          data.revision=revision;data.event_id=await orderEventId(data);['ad_id','ad_name','adset_id','adset_name','campaign_id','video_name'].forEach(function(k){data[k]=params.get(k)||''});data.referrer=document.referrer;
+          Object.assign(data,track('context'));track('beginCheckout',data.offer_package);
+          var response=await fetch('/gros/order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(data)}),result={};try{result=await response.json()}catch(e){}
+          if(!response.ok||result.ok!==true||result.ignored||!result.order_id||!Number.isFinite(result.order_total)||result.order_total<0)throw new Error(result.error||'invalid_receipt');
+          track('receipt',data,result);
           form.reset();setOffer('${first}',false);showStatus('تم تسجيل طلبك بنجاح. سنتواصل معك لتأكيد تفاصيل الطلب.','success');showPendingState();openSuccess();
         }catch(err){
+          track('error',err.message,current);
           var map={price_changed:'تبدلات العروض. عاود حمّل الصفحة باش تشوف الثمن الحالي.',invalid_name:'المرجو إدخال الاسم بشكل صحيح.',invalid_phone:'المرجو إدخال رقم هاتف صحيح.',invalid_city:'المرجو إدخال المدينة.',invalid_address:'المرجو إدخال العنوان بشكل أوضح.',invalid_business_type:'المرجو اختيار نوع النشاط.',consent_required:'خاصك تأكد أن رقم الهاتف ديالك وأنك باغي الطلب.',invalid_offer:'المرجو اختيار عرض صحيح.',duplicate_phone:'توصلنا بطلب بهذا الرقم مؤخراً وهو قيد الإنجاز. ما تحتاجش تعاود الطلب.',order_pending:'توصلنا بطلبك وهو قيد الإنجاز. ما تحتاجش تعاود إرسال طلب جديد دابا.',too_fast:'راجع معلوماتك ثم حاول من جديد.',too_many_requests:'عدد المحاولات كبير. انتظر قليلاً ثم حاول من جديد.',upstream_error:'تعذر تسجيل الطلب مؤقتاً. حاول بعد قليل.',upstream_unavailable:'تعذر الاتصال بخدمة تسجيل الطلبات حالياً.'};showStatus(map[err.message]||'تعذر تسجيل الطلب حالياً. حاول مرة أخرى بعد قليل.','error');
         }finally{sending=false;submitBtn.disabled=false;submitBtn.textContent='أرسل طلبي — سنتصل بك للتأكيد'}
       });
