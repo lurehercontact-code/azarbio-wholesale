@@ -2,6 +2,9 @@ import renderPage from './page-meta.js';
 import legacy from './legacy-proxy.js';
 const CRM='https://www.azarbio.store';
 const CODES=new Set(['2500G','5KG','10KG']);
+const HTTPS_HOSTS=new Set(['azarbio.store','www.azarbio.store']);
+// Start with one day, without includeSubDomains or preload: other hosts are out of scope.
+const HSTS='max-age=86400';
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 async function catalog(env){
  const r=await env.CRM.fetch(new Request(CRM+'/api/storefront/azarbio',{headers:{Accept:'application/json'}}));
@@ -43,8 +46,8 @@ async function checkout(req,env,url){
  out.headers.append('Set-Cookie','az_order_pending='+Date.now()+'; Path=/; Max-Age=259200; HttpOnly; Secure; SameSite=Lax');
  return out;
 }
-export default {async fetch(req,env){
- const url=new URL(req.url),p=url.pathname;
+async function route(req,env,url){
+ const p=url.pathname;
  if(p==='/details'||p==='/details/')return legacy.fetch(req,env);
  if(p==='/gros/order'){try{return await checkout(req,env,url);}catch{return json({ok:false,error:'upstream_unavailable'},503);}}
  if(p.startsWith('/gros/assets/'))return env.ASSETS.fetch(req);
@@ -54,4 +57,16 @@ export default {async fetch(req,env){
  }
  // Preserve existing origin paths outside AzarBio wholesale and details.
  return fetch(req);
+}
+export default {async fetch(req,env){
+ const url=new URL(req.url),scoped=HTTPS_HOSTS.has(url.hostname);
+ if(scoped&&url.protocol==='http:'){
+  url.protocol='https:';
+  return new Response(null,{status:308,headers:{Location:url.href,'Cache-Control':'no-store'}});
+ }
+ const response=await route(req,env,url);
+ if(!scoped||url.protocol!=='https:'||response.status===101)return response;
+ const headers=new Headers(response.headers);
+ headers.set('Strict-Transport-Security',HSTS);
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
