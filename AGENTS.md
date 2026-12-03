@@ -4,7 +4,7 @@ Last verified 2026-12-03. Read PROJECT_STATUS.md before any deployment.
 ## Business rules
 AzarBio is independent from Vitamor: separate brand, site, source code, Cloudflare Worker, Git branch and release process. ThannaTech is the shared CRM and inventory backend only. Do not change or deploy Vitamor or the shared CRM Worker for AzarBio frontend work.
 - azarbio.store and www.azarbio.store: wholesale homepage; /gros remains compatible. /details is legacy retail, not part of the wholesale migration. Preserve it and existing other origin paths.
-- Wholesale codes/prices: 2.5KG 449 MAD; 5KG 749 MAD; 10KG 1399 MAD. Published AzarBio CRM catalog is authoritative; edit via Gestion des boutiques > AzarBio > Offres & prix then publish. Never use fixed mutable prices, invent stock, or change Vitamor's catalog.
+- Wholesale codes/prices: 2500G 449 MAD; 5KG 749 MAD; 10KG 1399 MAD. Published AzarBio CRM catalog is authoritative; edit via Gestion des boutiques > AzarBio > Offres & prix then publish. Never use fixed mutable prices, invent stock, or change Vitamor's catalog.
 - Do not display or discuss shipping, delivery price, free-shipping promotions, countdowns or shipping rows on wholesale page. Initial order total is product only (zero shipping in CRM is not a promise of free shipping). Agree cost/delivery during confirmation phone call. Do not apply this rule to Vitamor or legacy retail.
 - Legacy family offers (500g 199, 1kg 299, 2kg+500g 499 MAD) are separate; do not attach them to wholesale or change their live route without a dedicated verified migration.
 - CRM brand azarbio; source storefront-azarbio; physical inventory fruits-mix in grams. Keep stock reservations, ledger, order history and access scopes intact.
@@ -17,7 +17,7 @@ AzarBio is independent from Vitamor: separate brand, site, source code, Cloudfla
 
 ## Release checklist
 1. Identify current production versions, routes, catalog revision and source. Record rollback and backup only AzarBio config. Never deploy stale shared CRM code or change Vitamor. Keep exact brand scope.
-2. npm test; browser test with intercepted POST; check prices, stock, zero initial shipping, receipt handling, idempotency, attribution, assets, responsive layout.
+2. npm test; mandatory native CRM integration test with real persistence in isolated SQLite for every offer, verify code syntax against checkout validation, retry and receipt; browser test with intercepted POST; check prices, stock, zero initial shipping, receipt handling, idempotency, attribution, assets, responsive layout.
 3. Catalog writes only for brand_id=azarbio with revision guard and version history. Do not change other brands, historical orders, users or physical stock. Use existing admin UI for ordinary changes.
 4. Deploy only AzarBio Worker after owner authorization; routes must stay confined to azarbio.store zone. Verify root, www, /gros, /details, UTM links, native quotes and Vitamor health/revision/config/version. If necessary roll back AzarBio only, and account for route changes separately.
 5. Record real evidence in PROJECT_STATUS.md. Never label a mocked checkout a live order or claim tracking delivery from code alone.
@@ -25,3 +25,6 @@ AzarBio is independent from Vitamor: separate brand, site, source code, Cloudfla
 
 ## Latest deployment
 See PROJECT_STATUS.md for verified version, tests, rollback and remaining live-order verification.
+
+## Mandatory regression gate (2026-12-03)
+The old code 2.5KG passed quote but native checkout rejected its dot. Active code is 2500G, same offer ID azarbio-2500g and price/weight. Never reuse dotted offer codes; do not treat quote or mocked browser success as proof of checkout. Require all offers to create real receipts in an isolated CRM database and production-safe validation probes before each deployment. A valid live test order requires owner approval; label test events and avoid shipping.

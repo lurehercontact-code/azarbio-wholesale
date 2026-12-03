@@ -1,7 +1,7 @@
 import renderPage from './page-meta.js';
 import legacy from './legacy-proxy.js';
 const CRM='https://www.azarbio.store';
-const CODES=new Set(['2.5KG','5KG','10KG']);
+const CODES=new Set(['2500G','5KG','10KG']);
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 async function catalog(env){
  const r=await env.CRM.fetch(new Request(CRM+'/api/storefront/azarbio',{headers:{Accept:'application/json'}}));
@@ -23,6 +23,7 @@ async function checkout(req,env,url){
  if(!req.headers.get('content-type')?.includes('application/json'))return json({ok:false,error:'invalid_json'},415);
  let b;try{const reader=req.body.getReader();const parts=[];let n=0;for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>16000){await reader.cancel();return json({ok:false,error:'invalid_json'},413);}parts.push(value);}const bytes=new Uint8Array(n);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.length;}b=JSON.parse(new TextDecoder().decode(bytes));}catch{return json({ok:false,error:'invalid_json'},400);}
  if(!b||typeof b!=='object'||Array.isArray(b)||b.website)return json({ok:false,error:'invalid_request'},400);
+ if(b.offer_package==='2.5KG')b.offer_package='2500G';
  if(!CODES.has(b.offer_package)||!Number.isSafeInteger(b.revision)||! /^[A-Za-z0-9_-]{8,100}$/.test(b.event_id||''))return json({ok:false,error:'invalid_offer'},400);
  if(typeof b.name!=='string'||b.name.trim().length<2||typeof b.city!=='string'||b.city.trim().length<2||typeof b.phone!=='string')return json({ok:false,error:'invalid_request'},400);
  if(b.consent_order!=='yes')return json({ok:false,error:'consent_required'},400);
@@ -34,7 +35,7 @@ async function checkout(req,env,url){
  for(const k of ['cookie','user-agent','cf-connecting-ip']){const v=req.headers.get(k);if(v)headers.set(k,v);}
  const r=await env.CRM.fetch(new Request(CRM+'/api/storefront/azarbio/checkout',{method:'POST',headers,body:JSON.stringify(payload)}));
  let j;try{j=await r.json();}catch{return json({ok:false,error:'upstream_error'},502);}
- if(!r.ok||j.ok!==true||!j.order_id||!Number.isFinite(j.order_total))return json({ok:false,error:r.status===409&&b.revision!==c.revision?'price_changed':j.error==='duplicate_phone'?'duplicate_phone':r.status===429?'too_many_requests':'upstream_error'},r.ok?502:r.status);
+ if(!r.ok||j.ok!==true||!j.order_id||!Number.isFinite(j.order_total))return json({ok:false,error:r.status===409&&b.revision!==c.revision?'price_changed':j.error==='duplicate_phone'?'duplicate_phone':j.error==='Téléphone marocain invalide'?'invalid_phone':j.error==='Article invalide'?'invalid_offer':r.status===429?'too_many_requests':'upstream_error'},r.ok?502:r.status);
  const out=json({ok:true,order_id:j.order_id,order_total:j.order_total,duplicate:j.duplicate===true});
  const cookies=r.headers.getSetCookie?.()||[];
  for(const cookie of cookies)out.headers.append('Set-Cookie',cookie);

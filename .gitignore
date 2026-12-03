@@ -10,3 +10,8 @@ prepare-catalog.mjs
 prepare-root.mjs
 old-wrangler.jsonc
 *.log
+
+catalog-fix-candidate.json
+prepare-code-fix.mjs
+verify-code-fix.mjs
+inspect-routes.mjs

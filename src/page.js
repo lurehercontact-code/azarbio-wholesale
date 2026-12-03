@@ -1,5 +1,5 @@
 const BASE_OFFERS = {
-  '2.5KG': { label: 'عرض البداية', qty: '2.5 كغ', unit: 179.6, productTotal: 449, sachets: 50, note: 'مناسب لأول تجربة وإعادة البيع' },
+  '2500G': { label: 'عرض البداية', qty: '2.5 كغ', unit: 179.6, productTotal: 449, sachets: 50, note: 'مناسب لأول تجربة وإعادة البيع' },
   '5KG': { label: 'عرض التاجر', qty: '5 كغ', unit: 149.8, productTotal: 749, sachets: 100, note: 'كمية أكبر وسعر/كغ أقل' },
   '10KG': { label: 'أفضل سعر للكيلو', qty: '10 كغ', unit: 139.9, productTotal: 1399, sachets: 200, note: 'للمحلات والطلبات الأكبر' }
 };
