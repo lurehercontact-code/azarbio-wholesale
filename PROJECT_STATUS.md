@@ -1,7 +1,14 @@
 # AzarBio independent — PROJECT_STATUS
 Updated 2026-12-03, Morocco.
 
-## Current production — bilingual footer verified 2026-12-03
+## Dynamic contact release prepared — 2026-12-03
+- Published config.phone from native /api/storefront/azarbio is now the only contact-number source. All seven wholesale WhatsApp and four telephone links (including pending action and both information languages) render dynamically; no frontend fallback. Normalize Moroccan/local/international and Arabic-digit formats; empty/invalid hides contact actions while ordering remains available.
+- AzarBio /details contact anchors also follow the published number through the independent HTML proxy, preserving retail messages, unrelated/group links and checkout. No origin/Vitamor/shared CRM modification. Current public config at baseline: revision 3, phone 0661997180, owner-published before this release; previous footer release's revision 2 is historical.
+- Prepublication: 26/26 tests passed, including native SQLite isolated draft-save/publish changing AzarBio contact without redeploy, exact Vitamor store-row equality, and all three persisted order receipts/idempotent retries. Each new wholesale page request re-reads published catalog; no-store HTML; already-open pages need reload.
+- Actual workerd HTMLRewriter fixture test passed for two numbers and blank contact, preserving legacy form and group link. Installed local runtime supports compatibility through 2026-10-19, used for this fixture test only; production compatibility remains 2026-10-30. Wrangler dry-run, inline script syntax and compiled tracking execution passed.
+- Local mobile/desktop browser verified dynamic telephone labels and WhatsApp destinations in contact/privacy French and Arabic; mock 5KG checkout success, one Lead 749 MAD, correct brand IDs, fetch intact and no console errors. No real call/message/order/conversion sent. Production publication pending final guard; rollback target fe85bd96-5cc9-423c-b554-97d1fd1726b3.
+
+## Earlier release — bilingual footer verified 2026-12-03
 - Six AzarBio-only B2B information sections in French and Arabic implemented in src/footer.js, with compact green footer, exact 2026 copyright and native reading dialog. Existing order CTA, checkout, CRM, trackers and routes are unchanged in source.
 - No delivery copy, unvalidated payment method, return deadline, refund guarantee, legal identity or certification added. Payment/return details remain to be clarified with the team. Privacy text discloses current automatic Meta/GA4/Clarity loading and form replay masking; it does not establish legal compliance.
 - Prepublication regression: 23/23 tests passed, including all three real native CRM receipts and idempotent retries in isolated SQLite memory. Compiled Worker dry-run, all inline-script syntax and execution of unchanged tracking runtime passed.

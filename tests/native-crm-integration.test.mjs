@@ -5,6 +5,30 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import worker from '../src/index.js';
 
+test('AzarBio contact changes only on native CRM publication without changing Vitamor or redeploying the Worker',async()=>{
+ const root=pathToFileURL(path.resolve(process.env.AZARBIO_CRM_WORKSPACE||'../cod-crm-cloudflare')+path.sep);
+ const [{storeFixture},{boutiquesAPI,storefrontPublic}]=await Promise.all([import(new URL('tests/helpers/storefront-db.mjs',root)),import(new URL('src/storefront.js',root))]);
+ const f=await storeFixture(),raw=f.DB.raw;
+ try{
+  const vitamorBefore=raw.prepare("SELECT * FROM storefronts WHERE brand_id='vitamor'").get();
+  const config=structuredClone(f.config);config.name='AzarBio';config.phone='0612345678';config.shipping={base:0,freeAbove:null,cities:[]};config.coupons=[];config.offerEdits=[];
+  config.products=[{...config.products[0],id:'azarbio-fruits',visible:true,comingSoon:false,offerCodes:['2500G','5KG','10KG']}];
+  raw.prepare("UPDATE offers SET external_code='2500G' WHERE brand_id='azarbio' AND id='azarbio-2500g'").run();
+  raw.prepare("INSERT INTO storefronts(brand_id,slug,draft,draft_revision,published,published_revision,updated_at,updated_by) VALUES('azarbio','azarbio',?,1,?,1,?,'owner')").run(JSON.stringify(config),JSON.stringify(config),new Date().toISOString());
+  const env={CRM:{fetch:r=>storefrontPublic(r,f.env,new URL(r.url),{})}};
+  const page=async()=>{const r=await worker.fetch(new Request('https://azarbio.store/'),env);assert.equal(r.status,200);return r.text();};
+  const admin=async(action,revision)=>{const req=new Request(f.origin+'/api/boutiques/azarbio/'+action,{method:'POST',headers:{origin:f.origin,'content-type':'application/json'},body:JSON.stringify({revision,config})});return boutiquesAPI(req,f.env,new URL(req.url),f.owner,r=>r.json());};
+  assert((await page()).includes('https://wa.me/212612345678?'));
+  config.phone='+212 712 345 678';await admin('save',1);
+  let html=await page();assert(html.includes('https://wa.me/212612345678?'));assert(!html.includes('212712345678'));
+  await admin('publish',2);
+  html=await page();assert(html.includes('https://wa.me/212712345678?'));assert(html.includes('07 12 34 56 78'));assert(!html.includes('212612345678'));
+  assert.equal(raw.prepare("SELECT published_revision FROM storefronts WHERE brand_id='azarbio'").get().published_revision,2);
+  assert.deepEqual(raw.prepare("SELECT * FROM storefronts WHERE brand_id='vitamor'").get(),vitamorBefore);
+  assert.equal(raw.prepare('SELECT COUNT(*) n FROM orders').get().n,0);
+ }finally{raw.close();}
+});
+
 test('native CRM persists every offer, attribution and linked funnel; retries are idempotent',async()=>{
  const root=process.env.AZARBIO_CRM_WORKSPACE?pathToFileURL(path.resolve(process.env.AZARBIO_CRM_WORKSPACE)+path.sep):new URL('../../cod-crm-cloudflare/',import.meta.url);
  assert(fs.existsSync(new URL('tests/helpers/storefront-db.mjs',root)),'Set AZARBIO_CRM_WORKSPACE to the native CRM checkout; this gate must not use a mocked backend.');

@@ -1,5 +1,7 @@
+import {contactHref} from './contact.js';
+
 export default {
-  async fetch(request) {
+  async fetch(request, env, contact) {
     const incoming = new URL(request.url);
     const isWholesale = incoming.pathname === '/gros' || incoming.pathname === '/gros/';
     const isRetailDetails = incoming.pathname === '/details' || incoming.pathname === '/details/';
@@ -9,6 +11,14 @@ export default {
     target.search = incoming.search;
     const upstream = await fetch(new Request(target, request));
     const rewriter = new HTMLRewriter()
+      .on('a[href]', { element(el) {
+        const href=contactHref(el.getAttribute('href'),contact);
+        if(href===undefined)return;
+        if(href===null){el.removeAttribute('href');el.setAttribute('hidden','');return;}
+        el.setAttribute('href',href);
+        // Replace explicit phone labels, preserving the existing WhatsApp CTA text.
+        if(href.startsWith('tel:'))el.setInnerContent(contact.display);
+      }})
       .on('[src]', { element(el) {
         const value = el.getAttribute('src');
         if (value?.startsWith('/')) el.setAttribute('src', 'https://azarbio.vercel.app' + value);

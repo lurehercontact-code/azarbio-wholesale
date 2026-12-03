@@ -1,6 +1,7 @@
 import renderPage from './page-meta.js';
 import legacy from './legacy-proxy.js';
 import {storefrontEvents} from './events.js';
+import {publishedContact} from './contact.js';
 const CRM='https://www.azarbio.store';
 const CODES=new Set(['2500G','5KG','10KG']);
 const HTTPS_HOSTS=new Set(['azarbio.store','www.azarbio.store']);
@@ -51,7 +52,10 @@ async function checkout(req,env,url){
 async function route(req,env,url){
  const p=url.pathname;
  if(p==='/gros/events')return storefrontEvents(req,env,url);
- if(p==='/details'||p==='/details/')return legacy.fetch(req,env);
+ if(p==='/details'||p==='/details/'){
+  let contact=null;try{contact=publishedContact((await catalog(env)).config);}catch{}
+  return legacy.fetch(req,env,contact);
+ }
  if(p==='/gros/order'){try{return await checkout(req,env,url);}catch{return json({ok:false,error:'upstream_unavailable'},503);}}
  if(p.startsWith('/gros/assets/'))return env.ASSETS.fetch(req);
  if(p==='/'||p==='/gros'||p==='/gros/'){
