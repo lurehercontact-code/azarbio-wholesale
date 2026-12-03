@@ -1,31 +1,14 @@
-name: AzarBio Production Diagnostic
-
+name: AzarBio isolated tests
 on:
   push:
-    paths:
-      - '.github/workflows/diagnostic.yml'
-
+  pull_request:
 jobs:
-  test-production:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check homepage serves secure handler
-        run: |
-          set -e
-          html=$(curl -fsSL https://azarbio-wholesale.vercel.app/)
-          echo "$html" | grep -q "معلوماتك كتترسل عبر اتصال آمن" || { echo "SECURE_PAGE_MARKER_MISSING"; exit 11; }
-          echo "$html" | grep -q "fetch('/api/lead'" || { echo "SECURE_HANDLER_MISSING"; exit 12; }
-          echo "SECURE_PAGE_OK"
-
-      - name: POST lead through Vercel API
-        run: |
-          set -e
-          status=$(curl -sS -o /tmp/response.json -w "%{http_code}" \
-            -X POST https://azarbio-wholesale.vercel.app/api/lead \
-            -H 'Content-Type: application/json' \
-            --data '{"name":"TEST E2E AzarBio","phone":"0600000000","city":"Casablanca","business_type":"E-commerce","offer_package":"1KG","notes":"Automated production diagnostic"}')
-          echo "HTTP_STATUS=$status"
-          cat /tmp/response.json
-          test "$status" = "200"
-          grep -q '"ok":true' /tmp/response.json
-          echo "LEAD_API_OK"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: find api lib -name '*.js' -print0 | xargs -0 -n1 node --check

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {submitToCrm} from '../lib/direct-crm.js';
+import {createLeadHandler} from '../lib/lead-handler.js';
+const env={CRM_BASE_URL:'https://crm.example.test',AZARBIO_B2B_CRM_SOURCE:'test-b2b',AZARBIO_B2B_CRM_TOKEN:'x'.repeat(32)};
+const input={name:'Test',phone:'0600000000',city:'Test City',offer_package:'2.5KG',consent_order:'yes',event_id:'test-event-123'};
+async function call(handler,body=input){let result;const res={setHeader(){},end(v){result=JSON.parse(v);}};await handler({method:'POST',headers:{'content-type':'application/json'},body},res);return {status:res.statusCode,...result};}
+test('secure intake receipt',async()=>{const r=await submitToCrm(input,'b2b',{env,fetcher:async(url,opts)=>{assert.equal(url.href,'https://crm.example.test/api/intake');assert.equal(opts.headers['X-CRM-Source'],'test-b2b');assert.equal(opts.headers.Authorization,'Bearer '+'x'.repeat(32));assert.equal(opts.redirect,'error');assert.equal(JSON.parse(opts.body).event_id,input.event_id);return Response.json({ok:true,order_id:'test-order',order_total:484});}});assert.equal(r.order_id,'test-order');});
+test('missing configuration fails closed',async()=>{assert.equal((await submitToCrm(input,'b2b',{env:{}})).status,503);});
+test('HTTP 200 without CRM receipt fails',async()=>{assert.equal((await submitToCrm(input,'b2b',{env,fetcher:async()=>Response.json({ok:true})})).status,502);});
+test('deleted receipt fails',async()=>{assert.equal((await submitToCrm(input,'b2b',{env,fetcher:async()=>Response.json({ok:true,order_id:'deleted',deleted:true})})).status,409);});
+test('failure does not block retry',async()=>{let n=0;const handler=createLeadHandler('b2b',{submit:async(p)=>{assert.equal(p.event_id,input.event_id);assert.equal(p.shipping_centimes,3500);return ++n===1?{status:502,error:'upstream_unavailable'}:{status:200,order_id:'test-order',order_total:484};}});assert.equal((await call(handler)).status,502);assert.equal((await call(handler)).order_id,'test-order');assert.equal((await call(handler)).status,200);assert.equal((await call(handler,{...input,event_id:'another-event'})).error,'duplicate_phone');});
+test('reject invalid offer and event',async()=>{const handler=createLeadHandler('b2b',{submit:()=>{throw Error('must not call');}});assert.equal((await call(handler,{...input,offer_package:'constructor'})).error,'invalid_offer');assert.equal((await call(handler,{...input,event_id:''})).error,'invalid_event_id');});
+test('B2C uses external code and zero shipping',async()=>{const handler=createLeadHandler('b2c',{submit:async(p,ch)=>{assert.equal(ch,'b2c');assert.equal(p.offer_package,'2KG_PLUS_500G');assert.equal(p.shipping_centimes,0);return {status:200,order_id:'test-b2c',order_total:499};}});assert.equal((await call(handler,{...input,offer_package:'2KG_PLUS_500G'})).status,200);});

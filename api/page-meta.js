@@ -1,4 +1,4 @@
-import baseHandler from './page-success.js';
+import baseHandler from './page.js';
 
 const META_PIXEL_ID = '1114950737910507';
 const GA4_MEASUREMENT_ID = 'G-GWDREPDPJC';
@@ -164,17 +164,17 @@ function injectAnalytics(html) {
             const offer = String(payload.offer_package || '');
             const result = await response.clone().json().catch(() => null);
 
-            if (response.ok && result && result.ok === true && result.ignored !== true) {
+            if (response.ok && result && result.ok === true && result.order_id && result.ignored !== true) {
               window.fbq('track', 'Lead', {
                 currency:'MAD',
-                value:valueFor(offer),
+                value:result.order_total,
                 content_name:'AzarBio - Wholesale Lead V3 Short Form',
                 content_category:'Fruits lyophilises en gros',
                 content_ids:offer ? [offer] : []
-              });
+              }, {eventID:payload.event_id});
               gaEvent('generate_lead', {
                 currency:'MAD',
-                value:valueFor(offer),
+                value:result.order_total,
                 offer_package:offer || 'unknown',
                 form_version:'landing-v3-short'
               });
