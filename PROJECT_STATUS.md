@@ -1,7 +1,15 @@
 # AzarBio independent — PROJECT_STATUS
 Updated 2026-12-03, Morocco.
 
-## Current production — website tracking repair verified 2026-12-03
+## Footer release prepared — 2026-12-03
+- Six AzarBio-only B2B information sections in French and Arabic implemented in src/footer.js, with compact green footer, exact 2026 copyright and native reading dialog. Existing order CTA, checkout, CRM, trackers and routes are unchanged in source.
+- No delivery copy, unvalidated payment method, return deadline, refund guarantee, legal identity or certification added. Payment/return details remain to be clarified with the team. Privacy text discloses current automatic Meta/GA4/Clarity loading and form replay masking; it does not establish legal compliance.
+- Prepublication regression: 23/23 tests passed, including all three real native CRM receipts and idempotent retries in isolated SQLite memory. Compiled Worker dry-run, all inline-script syntax and execution of unchanged tracking runtime passed.
+- Local browser: all six sections opened and switched between both languages on mobile; desktop reading and Escape/focus restoration verified. At 390px viewport override, actual content width 375px with scrollbar, no horizontal overflow or footer-button overlap with fixed controls. Desktop override 1366px also checked. Long privacy dialog uses a sticky close/language toolbar and internal scrolling. A later extended browser batch timed out; only observations actually returned are claimed here.
+- Local-only browser checkout after footer interaction returned synthetic 5KG receipt, one Lead at 749 MAD with correct Pixel/GA IDs, fetch intact, no Purchase, no console errors. Separate native persistence test is the evidence of real isolated CRM storage; the browser mock is not production checkout proof. No production test order/conversion sent.
+- Production deployment pending final source review. Pre-change active AzarBio version d1441bc4-7b69-49fd-8cec-1bacb6055694 is the scoped rollback target. CRM version 20b88ffd-80c3-47a2-8867-73ad5dd63784, public revisions AzarBio 2 and Vitamor 12 recorded in local before snapshot.
+
+## Earlier release — website tracking repair verified 2026-12-03
 - Owner requested website tracking repair without a consent banner/checkbox, then explicitly confirmed website tracking only for now; delivered/paid-order CAPI is deferred. No marketing consent-granted signal was synthesized and privacy/legal compliance is not claimed.
 - Only azarbio-pages was deployed, active version d1441bc4-7b69-49fd-8cec-1bacb6055694 at 100%. Application commit 3b0607a27a8bcd63889b110723b2ece213da5642. Previous AzarBio-only rollback version e79cfd04-2888-43ef-b8f2-2eb8ff136395 retains HTTPS enforcement.
 - Explicit receipt callbacks replace the global fetch override. Browser Lead/generate_lead enqueue only after a server receipt with a finite nonnegative amount and matching echoed event_id. A valid duplicate receipt can recover an unqueued Lead; already-queued events are suppressed using a bounded seven-day local marker. Queueing is not proof of platform receipt. No Purchase on submission. Meta events use trackSingle and manual-only autoConfig=false; GA events use the AzarBio send_to ID. Platform IDs are unchanged.

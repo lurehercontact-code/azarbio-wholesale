@@ -1,3 +1,5 @@
+import { footerMarkup, footerStyles, footerScript } from './footer.js';
+
 const BASE_OFFERS = {
   '2500G': { label: 'عرض البداية', qty: '2.5 كغ', unit: 179.6, productTotal: 449, sachets: 50, note: 'مناسب لأول تجربة وإعادة البيع' },
   '5KG': { label: 'عرض التاجر', qty: '5 كغ', unit: 149.8, productTotal: 749, sachets: 100, note: 'كمية أكبر وسعر/كغ أقل' },
@@ -104,6 +106,7 @@ export default function handler(req, res, catalog) {
       body{padding-bottom:0}.sticky{display:none}.wa-float{left:22px;bottom:22px;width:62px;height:62px}.hero{padding:18px 0 45px}.hero-grid{grid-template-columns:.9fr 1.1fr;align-items:center;gap:28px}.hero-copy{order:1}.hero-media{order:2}.hero-media img{aspect-ratio:4/3}.trust{margin-top:0}
       .fruit-grid{grid-template-columns:repeat(6,1fr)}.opportunity{grid-template-columns:1fr 1fr 1fr}.testimonial-track{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-auto-columns:auto;overflow:visible;padding-bottom:2px}.offers{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:1/-1}.storage{grid-template-columns:repeat(3,1fr)}
     }
+    ${footerStyles}
   </style>
 </head>
 <body>
@@ -275,7 +278,7 @@ export default function handler(req, res, catalog) {
     <section class="section" id="whatsapp"><div class="wrap"><div class="wa"><h2>عندك سؤال قبل الطلب؟</h2><p>واتساب للاستفسارات فقط. إذا كنت جاهزاً للطلب استعمل الفورم باش تبقى معلوماتك مسجلة بشكل صحيح.</p><a href="https://wa.me/212708101099?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B1%D8%A7%D8%B3%D9%84%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20AzarBio%20%D9%84%D9%84%D8%AC%D9%85%D9%84%D8%A9.%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%B1%D9%88%D8%B6%20AzarBio%20%D9%84%D9%84%D8%AC%D9%85%D9%84%D8%A9" target="_blank" rel="noopener">تواصل عبر واتساب</a></div></div></section>
   </main>
 
-  <footer class="wrap">AzarBio · بيع الفواكه المجففة بالتبريد بالجملة في المغرب</footer>
+  ${footerMarkup}
   <div class="sticky"><a href="#offers">ابدأ طلب الجملة من 2.5 كغ</a></div>
   <a class="wa-float" href="https://wa.me/212708101099?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B1%D8%A7%D8%B3%D9%84%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20AzarBio%20%D9%84%D9%84%D8%AC%D9%85%D9%84%D8%A9.%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%B1%D9%88%D8%B6%20AzarBio%20%D9%84%D9%84%D8%AC%D9%85%D9%84%D8%A9" target="_blank" rel="noopener" aria-label="تواصل معنا عبر واتساب" title="واتساب">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.21c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.09-.4-2.08-1.29-.77-.68-1.29-1.53-1.44-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.59-1.41-.8-1.93-.21-.51-.43-.44-.59-.45h-.5c-.17 0-.46.07-.7.33-.24.26-.91.89-.91 2.17s.93 2.52 1.06 2.69c.13.17 1.83 2.8 4.44 3.92.62.27 1.1.43 1.48.55.62.2 1.19.17 1.63.1.5-.07 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.17-.5-.3M16.03 27.2h-.01a11.18 11.18 0 0 1-5.7-1.56l-.41-.24-4.24 1.11 1.13-4.13-.27-.42a11.17 11.17 0 1 1 9.5 5.24m9.51-20.69A13.36 13.36 0 0 0 4.52 22.27L2.63 29.2l7.09-1.86a13.34 13.34 0 0 0 6.3 1.6h.01A13.37 13.37 0 0 0 29.4 15.58c0-3.57-1.37-6.93-3.86-9.07"/></svg>
@@ -341,6 +344,7 @@ async function orderEventId(data){
       updateSummary();
     })();
   </script>
+  <script id="azarbio-footer-script">${footerScript}</script>
 </body>
 </html>`;
 

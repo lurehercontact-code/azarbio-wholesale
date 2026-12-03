@@ -30,5 +30,11 @@ AzarBio is independent from Vitamor: separate brand, site, source code, Cloudfla
 ## Latest deployment
 See PROJECT_STATUS.md for verified version, tests, rollback and remaining live-order verification.
 
+## AzarBio information footer
+- src/footer.js owns six bilingual B2B information sections. Keep this content exclusively AzarBio; never copy Vitamor retail terms, return windows, delivery promises, payment methods, legal identity or certifications without owner validation.
+- Preserve the existing order CTA and fixed WhatsApp/mobile order controls. Information opens in a native modal dialog above fixed controls, with French/Arabic selection, RTL/LTR, keyboard close and restored focus. Keep bottom clearance and test actual mobile/desktop layouts.
+- Footer interactions must not submit orders, change attribution, manipulate history or emit conversion events. Browser source stays literal, with no serialized bundled functions. Privacy text must describe actual automatic trackers and masking accurately; an information page is not proof of legal compliance or consent.
+- For footer releases, test all six sections in both languages, telephone/WhatsApp destinations, long-content scrolling and close controls, plus the existing checkout/tracking/native-persistence regression gate. Do not place real test orders or send test conversion events to production.
+
 ## Mandatory regression gate (2026-12-03)
 The old code 2.5KG passed quote but native checkout rejected its dot. Active code is 2500G, same offer ID azarbio-2500g and price/weight. Never reuse dotted offer codes; do not treat quote or mocked browser success as proof of checkout. Require all offers to create real receipts in an isolated CRM database and production-safe validation probes before each deployment. A valid live test order requires owner approval; label test events and avoid shipping.
