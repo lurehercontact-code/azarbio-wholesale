@@ -75,7 +75,7 @@ test('Phase 2 video controls are overlay-only; no empty footer and owner-approve
  assert(html.includes('data-source="/gros/assets/azarbio-15s-natural.mp4" data-audio="true"'));
  assert(html.includes('class="video-overlay"'));assert(!html.includes('class="video-controls"'));assert(html.includes('id="az-video-status" role="status" hidden'));
  assert(html.includes('/gros/assets/fonts/fonts.css'));assert(!/https:\/\/(fonts.googleapis|fonts.gstatic)/.test(html));
- const css=fs.readFileSync(new URL('../public/gros/assets/fonts/fonts.css',import.meta.url),'utf8');assert(css.includes('@font-face'));assert(css.includes('font-display: optional'));assert(!css.includes('font-display: swap'));assert(!css.includes('https://'));assert(html.includes('as="font" type="font/woff2" crossorigin')); 
+ const css=fs.readFileSync(new URL('../public/gros/assets/fonts/fonts.css',import.meta.url),'utf8');assert(css.includes('@font-face'));assert(css.includes('font-display: optional'));assert(!css.includes('font-display: swap'));assert(!css.includes('https://'));assert(html.includes('as="font" type="font/woff2" crossorigin'));
 });
 test('Overlay audio enables only by user gesture in approved/review mode and automatic resumes are muted',async()=>{
  const h=videoHarness({audio:true});assert.equal(h.nodes['az-video-sound'].hidden,false);assert.equal(h.nodes['az-video-invitation'].hidden,false);assert.equal(h.video.muted,true);
