@@ -1,6 +1,6 @@
 # AzarBio — validation CRO B2B, 4 décembre 2026
 
-Version candidate validée localement ; publication en attente. Référence initiale : a94813d, branche isolée codex/cro-b2b-20261204. Mission : CODEX_TASK.md / issue #8.
+**Publié et vérifié** sur azarbio.store et www.azarbio.store. Worker azarbio-pages : **5ecd6bd9-0c73-401f-876d-f5e3712ca5bf**, trafic 100 %. Code applicatif : **0626f783cf3e74800c89294ecd8dfe312b03ac9e**. Référence initiale : a94813d, branche isolée codex/cro-b2b-20261204. Mission : CODEX_TASK.md / issue #8.
 
 ## Réalisation et preuves
 
@@ -33,7 +33,7 @@ CLS local observé : **0**. LCP mobile local très variable avant (108 à 3 016 
 
 La version silencieuse dispose des contrôles locaux nécessaires ; pas de blocage technique constaté. Cela ne constitue pas une validation globale des campagnes publicitaires. Publier uniquement azarbio-pages par version upload puis déploiement gardé ; ne modifier aucun Worker CRM/Vitamor. Retour arrière frontend uniquement vers **4e62bb4d-2ae3-4790-b0fb-04c403bf5608**. Le CRM doit rester **5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d**.
 
-Les résultats effectifs de publication seront consignés ci-dessous et dans PROJECT_STATUS.md. Les preuves techniques et sauvegardes sont locales dans cro-evidence, hors dépôt public ; aucune donnée client, clé ni SQL de production n'y est ajoutée au dépôt.
+Les résultats effectifs de publication sont consignés ci-dessous et dans PROJECT_STATUS.md. Les preuves techniques et sauvegardes sont locales dans cro-evidence, hors dépôt public ; aucune donnée client, clé ni SQL de production n'y est ajoutée au dépôt.
 
 
 ## Correction de lecture partielle MP4
@@ -41,3 +41,15 @@ Les résultats effectifs de publication seront consignés ci-dessous et dans PRO
 Le contrôle en production de la première version CRO a détecté une réponse 200 intégrale à Range, [limitation documentée des assets Cloudflare](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests). La version corrective ajoute src/media.js et seulement son import/routage dans index.js : flux partiels 206, longueurs exactes, plages ouvertes/suffixes, 416, validateurs If-Range et HEAD. Trois tests supplémentaires passent, soit 40/40. Aucune autre route ni logique CRM/checkout/tracking n'est modifiée. Le test sur un iPhone réel reste NON VÉRIFIÉ ; ne pas le déduire des sondes HTTP.
 
 Le binding Assets peut omettre Content-Length en interne : la taille/SHA du fichier approuvé sont donc vérifiés par les tests et servent de repli au calcul des plages. Le quatrième test média couvre ce cas réel ; total 40/40.
+
+
+## Résultat final publié
+
+**GO pour cette publication CRO silencieuse.** Version active 5ecd6bd9-0c73-401f-876d-f5e3712ca5bf ; application 0626f783cf3e74800c89294ecd8dfe312b03ac9e. Le CRM demeure 5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d. Retour arrière AzarBio seul vers 4e62bb4d-2ae3-4790-b0fb-04c403bf5608, sans rollback CRM.
+
+- **40/40 tests** et compilation passent ; contrôles du JavaScript réellement généré et du périmètre de modification passent.
+- **24 redirections HTTP, 12 contrôles HTTPS, 14 contrôles médias** passent sur les deux domaines : empreintes exactes, vrais 206 début/fin de fichier, 416, HEAD et absence publique de l'AAC (404). Cloudflare peut omettre Content-Length sur les flux ; les octets et Content-Range sont contrôlés directement.
+- Catalogues, prix, révisions 3/12, six routes avec leurs identifiants, version/paramètres/bindings/tâches du CRM et empreintes des assets Vitamor inchangés. /details préservé. Aucune commande réelle créée.
+- Navigateur publié : image réelle chargée, vidéo décodée 15 s sans erreur (readyState 4), lecture silencieuse et pause hors écran ; mobile/desktop et coordonnées publiées contrôlés, aucune erreur console capturée. Captures dans la conversation.
+
+Les limites ci-dessus restent ouvertes : écoute/validation ASMR, preuves et accords clients, composition, iPhone/Safari et Chrome physiques, Lighthouse/CWV terrain, vraie commande/challenge en production, réception des plateformes et évolution réelle du taux de conversion. La publication n'est pas une validation générale des campagnes publicitaires.
