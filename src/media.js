@@ -1,5 +1,9 @@
 // Cloudflare Static Assets currently ignore Range. Scope support to this small,
 // public video only; keep checkout, CRM calls and all other assets untouched.
+// Asset-binding responses can omit Content-Length internally even though the
+// public response receives it. Keep this metadata tied to the checked asset.
+export const VIDEO_SIZE = 2596998;
+export const VIDEO_SHA256 = '8917235a37d843e58495952b7b600e3a85993e3114f25509c01176748d5c268a';
 export async function videoAsset(request, env) {
   const headers = new Headers(request.headers);
   const range = headers.get('range');
@@ -8,8 +12,10 @@ export async function videoAsset(request, env) {
   headers.set('accept-encoding', 'identity');
   const full = await env.ASSETS.fetch(new Request(request, {headers}));
   if (full.status !== 200 || !['GET', 'HEAD'].includes(request.method)) return full;
-  const size = Number(full.headers.get('content-length'));
-  if (!Number.isSafeInteger(size) || size <= 0 || full.headers.has('content-encoding')) return full;
+  const length = full.headers.get('content-length');
+  const size = length === null ? VIDEO_SIZE : Number(length);
+  const encoding = full.headers.get('content-encoding');
+  if (!Number.isSafeInteger(size) || size <= 0 || (encoding && encoding !== 'identity')) return full;
   const out = new Headers(full.headers);
   out.set('Accept-Ranges', 'bytes');
   const complete = () => new Response(full.body, {status: 200, headers: out});
