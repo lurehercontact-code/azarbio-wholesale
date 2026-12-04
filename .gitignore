@@ -15,3 +15,5 @@ catalog-fix-candidate.json
 prepare-code-fix.mjs
 verify-code-fix.mjs
 inspect-routes.mjs
+
+.media-review/

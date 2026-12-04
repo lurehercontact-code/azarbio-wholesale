@@ -1,0 +1,36 @@
+# AzarBio — validation CRO B2B, 4 décembre 2026
+
+Version candidate validée localement ; publication en attente. Référence initiale : a94813d, branche isolée codex/cro-b2b-20261204. Mission : CODEX_TASK.md / issue #8.
+
+## Réalisation et preuves
+
+| Fichiers | Vérification | Résultat |
+| --- | --- | --- |
+| src/page.js | Catalogue publié, prix modifiés/indisponibilité en fixture | Hero et quantités adaptés ; aucun prix commercial fixe ajouté. Trois coûts produit/50g : 8,98 / 7,49 / 7,00 DH. |
+| src/page.js | Calculateur rendu, offre 5 kg, vente 15 et emballage 0,80 | 100 unités théoriques ; CA 1 500, coût 829, marge brute estimée 671 DH. Décimales, perte, saisie vide/négative et CTA vers la bonne offre vérifiés. |
+| src/video.js, assets MP4/WebP | Décodage complet FFmpeg, lecteur navigateur réel, visibilité et commandes | 15 s, H.264 512×910, 450 images, fast-start ; lecture silencieuse/manuelle et pause hors écran fonctionnent. VM : économie de données, mouvement réduit, refus autoplay. Aucun événement marketing vidéo. |
+| src/page.js | Relecture du contenu et des preuves disponibles | Témoignages/portraits retirés de l'affichage, faute de preuve d'accord et d'authenticité ; composition exacte non affirmée. Pas de condition commerciale, promesse de rentabilité ou mention de livraison ajoutée. |
+| src/footer.js, src/contact.js | Six dialogues, deux langues ; destinations en fixture et test de publication CRM isolée | Fonctionnels ; coordonnées exclusivement issues du téléphone AzarBio publié. Fichiers inchangés. |
+| Checkout/Turnstile/tracking | 36 tests ; CRM natif avec SQLite mémoire, trois reçus et reprises ; tests navigateur isolés | Tous passent. Expiration sans Lead, récupération 5 kg : un Lead 749 ; réponse perdue 10 kg puis reprise : un Lead 1 399. Reçus navigateur simulés, transport publicitaire bloqué. Aucun achat/Lead réel envoyé. |
+| Mobile/desktop | Viewports 320×740, 390×844, 1366×900 | Aucun débordement observé ; Hero/produit/prix/CTA au premier écran mobile ; WhatsApp au-dessus de la barre fixe. Captures mobile et desktop visibles dans la conversation. |
+| Sources sensibles | Comparaison à a94813d, hors fins de ligne | index, tracking, challenge, events, contact, footer, legacy-proxy, page-meta et wrangler inchangés. /details et le CRM partagé ne sont pas modifiés. |
+
+## Audio et contenu restant à valider
+
+L'écoute au casque de l'AAC original n'a pas pu être effectuée : **NON VÉRIFIÉ**. Conformément au repli autorisé dans le brief, la copie publique est dépourvue de piste audio ; aucun bouton d'activation ni promesse de son ne s'affiche. Le MP4 original fourni est conservé intact dans .media-review, ignoré par Git et hors public. Sa publication exige une piste naturelle propre et validée. Aucun bruit de fruit n'a été fabriqué.
+
+Les témoignages et la composition détaillée pourront revenir après validation documentée. Les informations d'emballage inclus et de conservation renvoient aux précisions de l'équipe et à l'étiquette ; aucune garantie ni durée n'est inventée.
+
+## Performance et mesure CRO
+
+HTML gzip du même catalogue : **24 274 → 24 987 octets** (+713). Le Hero conserve son image ; le premier viewport final demande le poster de 36 448 octets et ne charge pas le MP4 dans les dimensions testées. Le prochain visuel demandé avant était de 79 173 octets. Le MP4 pèse 2 596 998 octets et n'est attaché que pour une lecture visible admissible ou manuelle.
+
+CLS local observé : **0**. LCP mobile local très variable avant (108 à 3 016 ms), final (1 208 à 1 268 ms) ; desktop observé avant 1 816 ms et final 1 340 ms. Ces passages IAB non contrôlés, sans réseau/CPU mobile simulé et avec SDK tiers neutralisés, **ne démontrent ni amélioration ni absence de régression des CWV réels**. Lighthouse, INP terrain et appareils réels Safari/Chrome : **NON VÉRIFIÉS**. Aucun résultat Safari n'est déduit du simple viewport.
+
+Événements existants conservés : offer_selected, begin_checkout et Lead/generate_lead après reçu CRM uniquement. Aucun événement vidéo ajouté. Taux de clic offre, passage au formulaire et commandes persistées devront être comparés sur trafic réel à attribution comparable ; **aucun gain de conversion n'est encore mesuré**. Réception Meta/GA4/Clarity, CAPI sur commandes livrées, conformité du consentement et succès d'un challenge humain en production : **NON VÉRIFIÉS** ou phase différée, comme avant cette mission.
+
+## Publication et retour arrière
+
+La version silencieuse dispose des contrôles locaux nécessaires ; pas de blocage technique constaté. Cela ne constitue pas une validation globale des campagnes publicitaires. Publier uniquement azarbio-pages par version upload puis déploiement gardé ; ne modifier aucun Worker CRM/Vitamor. Retour arrière frontend uniquement vers **4e62bb4d-2ae3-4790-b0fb-04c403bf5608**. Le CRM doit rester **5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d**.
+
+Les résultats effectifs de publication seront consignés ci-dessous et dans PROJECT_STATUS.md. Les preuves techniques et sauvegardes sont locales dans cro-evidence, hors dépôt public ; aucune donnée client, clé ni SQL de production n'y est ajoutée au dépôt.
