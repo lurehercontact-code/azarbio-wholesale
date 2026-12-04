@@ -111,6 +111,9 @@ export default function handler(req, res, catalog) {
       body{padding-bottom:0}.sticky{display:none}.wa-float{left:22px;bottom:22px;width:62px;height:62px}.hero{padding:18px 0 45px}.hero-grid{grid-template-columns:.9fr 1.1fr;align-items:center;gap:28px}.hero-copy{order:1}.hero-media{order:2}.hero-media img{aspect-ratio:4/3}.trust{margin-top:0}
       .opportunity{grid-template-columns:1fr 1fr 1fr}.offers{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:1/-1}.storage{grid-template-columns:repeat(3,1fr)}
     }
+    .fruit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fruit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 7px;text-align:center}.fruit .ico{font-size:28px;line-height:1.1}.fruit b{display:block;color:var(--green);font-size:13px;margin-top:5px}.mix-note{margin-top:12px;background:var(--green3);border:1px solid #d4e7da;border-radius:15px;padding:12px;font-size:12px;color:#355542}
+    .testimonials-section{content-visibility:auto;contain-intrinsic-size:720px}.testimonial-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,82vw);gap:12px;overflow-x:auto;padding:2px 2px 14px;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:thin}.testimonial-card{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);min-width:0}.testimonial-card img{width:100%;aspect-ratio:11/15;object-fit:cover;background:#eef1ef}.testimonial-copy{padding:15px}.testimonial-quote{margin:0;color:#26362d;font-size:14px;font-weight:800;line-height:1.8}.testimonial-meta{display:flex;align-items:center;gap:7px;margin-top:11px;color:var(--green);font-size:11px;font-weight:1000}.testimonial-meta .verified{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--green3);flex:0 0 auto}
+    @media(min-width:760px){.fruit-grid{grid-template-columns:repeat(6,1fr)}.testimonial-track{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-auto-columns:auto;overflow:visible;padding-bottom:2px}}
     ${footerStyles}
     ${videoStyles}
     .calc-card{grid-column:1/-1}.calc-choose{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;border-radius:13px;background:var(--green);color:#fff;font-weight:900;margin-top:14px}.use-cases{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}.use-cases li{padding:8px 12px;background:var(--green3);border-radius:12px;color:var(--green)}.hero-media img{object-position:center}.offer-card:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a5771c;outline-offset:4px}section[id]{scroll-margin-top:20px}.disclaimer{font-size:13px}.calc-controls{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media(min-width:760px){.opportunity{grid-template-columns:1fr 1fr}.hero-media img{aspect-ratio:4/3}}@media(max-width:759px){h1{font-size:32px;line-height:1.2}.hero-media img{aspect-ratio:2/1;object-position:center 55%}.hero-offer{margin:10px 0}.hero-cta{margin-top:10px}.hero-copy{padding-top:0}.hero{padding-bottom:18px}.brandrow{padding:9px 0}.trust{margin-top:10px}.wa-float{width:50px;height:50px;left:10px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ticker-track{animation:none}*,*::before,*::after{transition:none!important}}
@@ -157,6 +160,21 @@ export default function handler(req, res, catalog) {
       </div>
     </section>
 
+    <section class="section soft">
+      <div class="wrap">
+        <div class="section-title"><h2>شنو كاين داخل ساشي 2.5 كغ؟</h2><p>التاجر خاصو يعرف المنتوج قبل ما يطلب. المزيج يضم ستة أنواع واضحة.</p></div>
+        <div class="fruit-grid">
+          <div class="fruit"><div class="ico">🍓</div><b>فريز</b></div>
+          <div class="fruit"><div class="ico">🍌</div><b>بنان</b></div>
+          <div class="fruit"><div class="ico">🥭</div><b>مانجا</b></div>
+          <div class="fruit"><div class="ico">🥝</div><b>كيوي</b></div>
+          <div class="fruit"><div class="ico">🍎</div><b>تفاح</b></div>
+          <div class="fruit"><div class="ico">◉</div><b>جاك فروت</b></div>
+        </div>
+        <div class="mix-note">القوام خفيف ومقرمش، والألوان طبيعية حسب نوع الفاكهة. للحفاظ على القرمشة: سد العبوة جيداً وخليها بعيداً عن الرطوبة والحرارة المباشرة.</div>
+      </div>
+    </section>
+
     <section class="section" id="business">
       <div class="wrap">
         <div class="section-title"><h2>حسب أرقام نشاطك قبل ما تختار</h2><p>حساب توضيحي قابل للتغيير، ماشي وعد بالربح.</p></div>
@@ -197,6 +215,30 @@ export default function handler(req, res, catalog) {
           <img src="/gros/assets/real-product-phone.svg" width="900" height="675" loading="lazy" decoding="async" alt="صورة حقيقية لمزيج الفواكه المجففة بالتبريد داخل العبوة">
           <figcaption class="real-photo-badge">📱 صورة حقيقية للمنتوج بواسطة عدسة الهاتف</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="section soft testimonials-section" id="testimonials">
+      <div class="wrap">
+        <div class="section-title"><h2>آراء تجار بعد الاستلام</h2><p>صور حقيقية واقتباسات مختصرة من تجار جرّبوا السلعة وتوصلوا بطلباتهم.</p></div>
+        <div class="testimonial-track" aria-label="شهادات التجار">
+          <article class="testimonial-card">
+            <img src="/gros/assets/testimonial-sachets.svg" width="440" height="600" loading="lazy" decoding="async" alt="أكياس صغيرة من الفواكه المجففة بالتبريد جاهزة للبيع">
+            <div class="testimonial-copy"><p class="testimonial-quote">«بديت نعمر الساشيات، داكشي ناضي. الله يسر.»</p><div class="testimonial-meta"><span class="verified">✓</span><span>تجربة تاجر بعد تجهيز الساشيات</span></div></div>
+          </article>
+          <article class="testimonial-card">
+            <img src="/gros/assets/testimonial-shopkeeper.svg" width="440" height="600" loading="lazy" decoding="async" alt="تاجر داخل محله بعد استلام فواكه AzarBio بالجملة">
+            <div class="testimonial-copy"><p class="testimonial-quote">«السلعة وصلتني نقية وكاتشهي، الجودة طوب ديال طوب والمذاق ما نعاودش ليك.»</p><div class="testimonial-meta"><span class="verified">✓</span><span>رأي تاجر بعد الاستلام</span></div></div>
+          </article>
+          <article class="testimonial-card">
+            <img src="/gros/assets/testimonial-store.svg" width="440" height="600" loading="lazy" decoding="async" alt="طلبية جملة وصلت إلى محل لبيع المواد الغذائية">
+            <div class="testimonial-copy"><p class="testimonial-quote">«السلعة نقية بزاف، وكتزين الحانوت.»</p><div class="testimonial-meta"><span class="verified">✓</span><span>طلبية جملة داخل محل الزبون</span></div></div>
+          </article>
+          <article class="testimonial-card">
+            <img src="/gros/assets/testimonial-thumbs.svg" width="440" height="600" loading="lazy" decoding="async" alt="تاجر راض عن طلبية الفواكه المجففة بالتبريد">
+            <div class="testimonial-copy"><p class="testimonial-quote">«تبارك الله عليكم، السلعة نقية ماشي بحال اللي كاين فالسوق.»</p><div class="testimonial-meta"><span class="verified">✓</span><span>انطباع تاجر عن الجودة</span></div></div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -246,7 +288,8 @@ export default function handler(req, res, catalog) {
       <div class="section-title"><h2>أسئلة التاجر قبل أول طلب</h2></div>
       <details><summary>شنو هي أقل كمية متاحة؟</summary><p>أقل كمية متاحة دابا هي ${OFFERS[smallest].qty} بـ${price(smallest)} DH. العروض المتاحة والثمن الحالي مبينين فوق.</p></details>
       <details><summary>واش ساشيات إعادة البيع داخلة فالعرض؟</summary><p>عدد ساشيات 50g غير حساب نظري للتقسيم، وماشي عدد عبوات صغيرة مرفقة. تأكد معنا من شكل التعبئة وما هو مشمول قبل تأكيد الطلب.</p></details>
-      <details><summary>شنو هي مكونات المزيج ومسببات الحساسية؟</summary><p>راجع ملصق العبوة واطلب منا معلومات الدفعة قبل الشراء وإعادة التعبئة. ما نعوضوش معلومات الملصق بلائحة غير مؤكدة.</p></details>
+      <details><summary>شنو كاين فالساشي 2.5 كغ؟</summary><p>المزيج يضم الفريز، البنان، المانجا، الكيوي، التفاح والجاك فروت.</p></details>
+      <details><summary>فين نلقى معلومات مسببات الحساسية؟</summary><p>راجع ملصق العبوة واطلب منا معلومات الدفعة قبل الشراء وإعادة التعبئة.</p></details>
       <details><summary>كيفاش نحافظ عليه؟</summary><p>اتبع شروط التخزين وتاريخ الصلاحية على العبوة. خليه محكم الإغلاق وبعيداً عن الرطوبة والحرارة المباشرة. تأكد من شروط إعادة التعبئة معنا.</p></details>
       <details><summary>واش نقدر نعاود الطلب؟</summary><p>تواصل معنا لإعادة الطلب، وتأكد من العروض المتاحة والثمن المنشور وقتها. التوفر مستقبلاً ماشي مضمون.</p></details>
       <details><summary>كيفاش كيتأكد الطلب؟</summary><p>دخل الاسم ورقم الهاتف والمدينة واختار العرض. من بعد تسجيل الطلب، فريق AzarBio كيتواصل معك هاتفياً لتأكيد التفاصيل.</p></details>

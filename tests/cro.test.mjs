@@ -6,11 +6,14 @@ import worker from '../src/index.js';
 import {videoSource} from '../src/video.js';
 const offers=[{external_code:'2500G',price:44900,quantity:2500,available:2},{external_code:'5KG',price:74900,quantity:5000,available:2},{external_code:'10KG',price:139900,quantity:10000,available:2}];
 async function page(rows=offers){return (await worker.fetch(new Request('https://azarbio.store/'),{CRM:{fetch:async()=>Response.json({brand_id:'azarbio',revision:3,config:{phone:'0612345678',shipping:{base:0,freeAbove:null,cities:[]}},offers:rows})}})).text();}
-test('CRO hierarchy, catalog-driven costs, no unverified testimonials/composition or original AAC',async()=>{
+test('CRO hierarchy, catalog-driven costs, owner-approved testimonials/fruits restored and no original AAC',async()=>{
  const html=await page();let last=-1;for(const marker of ['class="hero wrap"','id="product-video"','id="offers"','id="business"','id="order"']){const pos=html.indexOf(marker);assert(pos>last,marker);last=pos;}
  for(const cost of ['8.98 DH','7.49 DH','7.00 DH'])assert(html.includes(cost));
  assert.match(html,/<h1>[^<]+<span[^>]+>وبدا بـ449 درهم فقط!/);
- assert(!/testimonial-card|6 فواكه|الجاك فروت|التوصيل|الشحن|livraison|azarbio-15s-audio/.test(html));
+ assert(!/التوصيل|الشحن|livraison|azarbio-15s-audio/.test(html));
+ assert.equal((html.match(/<article class="testimonial-card">/g)||[]).length,4);
+ assert.equal((html.match(/<div class="fruit">/g)||[]).length,6);
+ for(const fruit of ['فريز','بنان','مانجا','كيوي','تفاح','جاك فروت'])assert(html.includes('<b>'+fruit+'</b>'));
  assert(!fs.existsSync(new URL('../public/gros/assets/azarbio-15s-audio.mp4',import.meta.url)));
  assert(html.includes('بيع 100%'));assert(html.includes('ماشي ربح صافي مضمون'));
  for(const m of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1]);

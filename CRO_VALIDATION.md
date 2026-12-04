@@ -53,3 +53,10 @@ Le binding Assets peut omettre Content-Length en interne : la taille/SHA du fich
 - Navigateur publié : image réelle chargée, vidéo décodée 15 s sans erreur (readyState 4), lecture silencieuse et pause hors écran ; mobile/desktop et coordonnées publiées contrôlés, aucune erreur console capturée. Captures dans la conversation.
 
 Les limites ci-dessus restent ouvertes : écoute/validation ASMR, preuves et accords clients, composition, iPhone/Safari et Chrome physiques, Lighthouse/CWV terrain, vraie commande/challenge en production, réception des plateformes et évolution réelle du taux de conversion. La publication n'est pas une validation générale des campagnes publicitaires.
+
+## Restauration commerciale autorisée — préparée localement, NON DÉPLOYÉE
+- Le propriétaire a confirmé que les témoignages/photos/textes et la liste de fruits étaient déjà approuvés. Leur retrait CRO est annulé localement. Les quatre témoignages (balisage, photos et citations) et la section des six fruits sont restaurés à l’identique depuis a94813d ; FAQ de composition rétablie.
+- La règle permanente est inscrite une seule fois dans AGENTS.md du projet et dans le fichier global actif, avec un périmètre exclusivement AzarBio. L’ancienne consigne contradictoire de retrait est remplacée. Ne pas supprimer/masquer/modifier ces contenus sans accord explicite ; signaler les doutes.
+- Production inchangée : azarbio-pages 5ecd6bd9-0c73-401f-876d-f5e3712ca5bf. Aucun déploiement, push, fusion, changement CRM/Vitamor, prix, stock, commande ou tracking. La publication de cette restauration attend l’accord explicite du propriétaire.
+
+- Validation locale de la restauration : 40/40 tests, compilation à blanc, sections du HTML compilé strictement identiques à a94813d et quatre photos identiques octet pour octet. Mobile 390 / desktop 1366 contrôlés : photos décodées, six fruits visibles, pas de débordement horizontal ni d’erreur console capturée. Checkout, tracking, Turnstile, contacts, vidéo/Range, configuration Worker et proxy /details inchangés en source. Règle présente une seule fois dans chaque AGENTS.md actif (global et projet). Aucun déploiement ni envoi de commande réelle.

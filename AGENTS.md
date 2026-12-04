@@ -70,3 +70,14 @@ The old code 2.5KG passed quote but native checkout rejected its dot. Active cod
 - VIDEO_SIZE/VIDEO_SHA256 in src/media.js are verified against the exact public asset by tests/media.test.mjs. The asset binding may omit Content-Length internally; retain this checked metadata fallback so live ranges still return 206. Update metadata and asset together, never infer an arbitrary file size.
 
 - Final CRO version verified: 5ecd6bd9-0c73-401f-876d-f5e3712ca5bf (100%), app 0626f783cf3e74800c89294ecd8dfe312b03ac9e. Final gate 40/40 tests; both hosts 206 byte-exact prefix/suffix, 416, HEAD and private-audio 404; six route IDs and shared CRM/Vitamor baseline unchanged. Public streamed Content-Length may be omitted by the runtime; validate actual bytes and Content-Range. See CRO_VALIDATION.md for non-verified device/field/tracking/audio limits.
+
+## Respect des décisions commerciales du propriétaire — AzarBio (règle permanente)
+
+* Restaurer immédiatement les témoignages clients précédemment validés, avec leurs photos et textes d’origine.
+* Restaurer la liste des fruits précédemment approuvée par le propriétaire.
+* Ne jamais supprimer, masquer ou modifier un contenu commercial validé sans autorisation explicite.
+* En cas de doute, signaler le point concerné sans prendre unilatéralement la décision de supprimer le contenu.
+* Respecter les décisions marketing, les offres, les visuels et l’identité commerciale existante.
+* Disposer d’une autonomie technique pour exécuter les missions, corriger les bugs et améliorer les performances, mais pas pour annuler les décisions commerciales du propriétaire.
+
+Cette règle est permanente et doit être respectée par tous les agents intervenant sur AzarBio. Le propriétaire confirme l’approbation des quatre témoignages, de leurs photos/textes et des six fruits de la version a94813d. Conserver ces contenus ; ne pas exiger une nouvelle validation comme préalable à leur maintien. Signaler les doutes sans retrait unilatéral. La restauration locale est autorisée ; un déploiement en production nécessite un accord explicite conformément à la règle globale.
