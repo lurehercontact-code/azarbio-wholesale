@@ -1,0 +1,38 @@
+[
+  {
+    "file": "tajawal-0.woff2",
+    "bytes": 8932,
+    "sha256": "6c9081fd00db08800850fa7d214593aa94992be5159e97557aa60197252cb95a",
+    "source": "https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzSBC45I.woff2"
+  },
+  {
+    "file": "tajawal-1.woff2",
+    "bytes": 10256,
+    "sha256": "b081f7bf790678b56a2c0502651d6873cbabc09e78fe40655df15f918b1e369b",
+    "source": "https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzGBCw.woff2"
+  },
+  {
+    "file": "tajawal-2.woff2",
+    "bytes": 8940,
+    "sha256": "4255019c1cd986f7cda7869df69baf72730d61304ae14baba4acfeb13085da54",
+    "source": "https://fonts.gstatic.com/s/tajawal/v12/Iurf6YBj_oCad4k1l8KiHrRpiYlJ.woff2"
+  },
+  {
+    "file": "tajawal-3.woff2",
+    "bytes": 9900,
+    "sha256": "9986de5db80ec050300f1cea25d651a5779ae62b91a39b5667ac23d0c7668cbb",
+    "source": "https://fonts.gstatic.com/s/tajawal/v12/Iurf6YBj_oCad4k1l8KiHrFpiQ.woff2"
+  },
+  {
+    "file": "tajawal-4.woff2",
+    "bytes": 9024,
+    "sha256": "fa5e72326681abee3a4952be582e1c2c2abb27932ef262610c078ce89541f919",
+    "source": "https://fonts.gstatic.com/s/tajawal/v12/Iurf6YBj_oCad4k1l4qkHrRpiYlJ.woff2"
+  },
+  {
+    "file": "tajawal-5.woff2",
+    "bytes": 9996,
+    "sha256": "de8f431c146ab1feb612cb7ced0842ae5c4e2f12067d13db0badeca73977200b",
+    "source": "https://fonts.gstatic.com/s/tajawal/v12/Iurf6YBj_oCad4k1l4qkHrFpiQ.woff2"
+  }
+]

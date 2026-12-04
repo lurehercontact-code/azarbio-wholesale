@@ -1,5 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import worker from '../src/index.js';import fs from 'node:fs';import {createHash} from 'node:crypto';import {VIDEO_SIZE,VIDEO_SHA256} from '../src/media.js';
-const origin='https://azarbio.store',url=origin+'/gros/assets/azarbio-15s-silent.mp4';
+import test from 'node:test';import assert from 'node:assert/strict';import worker from '../src/index.js';import fs from 'node:fs';import {createHash} from 'node:crypto';import {VIDEO_PATH,VIDEO_SIZE,VIDEO_SHA256} from '../src/media.js';
+const origin='https://azarbio.store',url=origin+VIDEO_PATH;
 const bytes=Uint8Array.from({length:200},(_,i)=>i),seen=[];
 const env={CRM:{fetch(){throw Error('Media must not call CRM');}},ASSETS:{fetch:async req=>{seen.push(req);const p=new URL(req.url).pathname;return new Response(req.method==='HEAD'?null:bytes,{headers:{'content-type':p.endsWith('.mp4')?'video/mp4':'image/svg+xml','content-length':String(bytes.length),etag:'"video-version"','last-modified':'Fri, 04 Dec 2026 12:00:00 GMT'}});}}};
 const get=(range,extra={})=>worker.fetch(new Request(url,{headers:{...(range?{Range:range}:{}),...extra}}),env);
@@ -22,7 +22,9 @@ test('Partial video streams slice across asset chunks without buffering the full
  const r=await worker.fetch(new Request(url,{headers:{Range:'bytes=45-54'}}),streamEnv);assert.equal(r.status,206);assert.deepEqual(new Uint8Array(await r.arrayBuffer()),bytes.slice(45,55));assert(canceled);
 });
 test('Published video metadata matches the asset and ranges work when the asset binding omits Content-Length',async()=>{
- const b=fs.readFileSync(new URL('../public/gros/assets/azarbio-15s-silent.mp4',import.meta.url));assert.equal(b.length,VIDEO_SIZE);assert.equal(createHash('sha256').update(b).digest('hex'),VIDEO_SHA256);
+ const b=fs.readFileSync(new URL('../public'+VIDEO_PATH,import.meta.url));assert.equal(b.length,VIDEO_SIZE);assert.equal(createHash('sha256').update(b).digest('hex'),VIDEO_SHA256);
  const e={ASSETS:{fetch:async()=>new Response(b,{headers:{'content-type':'video/mp4'}})}};
  for(const [range,start,end] of [['bytes=0-1',0,1],['bytes=-1024',b.length-1024,b.length-1]]){const r=await worker.fetch(new Request(url,{headers:{Range:range}}),e);assert.equal(r.status,206);assert.equal(r.headers.get('content-range'),`bytes ${start}-${end}/${b.length}`);assert.deepEqual(Buffer.from(await r.arrayBuffer()),b.subarray(start,end+1));}
 });
+
+test('Legacy silent video remains byte-range compatible for already open pages',async()=>{const data=fs.readFileSync(new URL('../public/gros/assets/azarbio-15s-silent.mp4',import.meta.url));const e={ASSETS:{fetch:async()=>new Response(data,{headers:{'content-type':'video/mp4'}})}};const r=await worker.fetch(new Request(origin+'/gros/assets/azarbio-15s-silent.mp4',{headers:{Range:'bytes=0-1'}}),e);assert.equal(r.status,206);assert.equal(r.headers.get('content-range'),'bytes 0-1/2596998');assert.deepEqual(Buffer.from(await r.arrayBuffer()),data.subarray(0,2));});

@@ -2,9 +2,13 @@
 // public video only; keep checkout, CRM calls and all other assets untouched.
 // Asset-binding responses can omit Content-Length internally even though the
 // public response receives it. Keep this metadata tied to the checked asset.
-export const VIDEO_SIZE = 2596998;
-export const VIDEO_SHA256 = '8917235a37d843e58495952b7b600e3a85993e3114f25509c01176748d5c268a';
+export const VIDEO_PATH = '/gros/assets/azarbio-15s-natural.mp4';
+export const VIDEO_SIZE = 2909758;
+export const VIDEO_SHA256 = 'fb2041761845346a9677191c6c0aaf60c70dbb107cbdc4530c5e347605a5c863';
 export async function videoAsset(request, env) {
+  const pathname = new URL(request.url).pathname;
+  const legacy = pathname === '/gros/assets/azarbio-15s-silent.mp4';
+  if (pathname !== VIDEO_PATH && !legacy) return env.ASSETS.fetch(request);
   const headers = new Headers(request.headers);
   const range = headers.get('range');
   headers.delete('range');
@@ -13,7 +17,7 @@ export async function videoAsset(request, env) {
   const full = await env.ASSETS.fetch(new Request(request, {headers}));
   if (full.status !== 200 || !['GET', 'HEAD'].includes(request.method)) return full;
   const length = full.headers.get('content-length');
-  const size = length === null ? VIDEO_SIZE : Number(length);
+  const size = length === null ? (legacy ? 2596998 : VIDEO_SIZE) : Number(length);
   const encoding = full.headers.get('content-encoding');
   if (!Number.isSafeInteger(size) || size <= 0 || (encoding && encoding !== 'identity')) return full;
   const out = new Headers(full.headers);

@@ -1,5 +1,5 @@
 import renderPage from './page-meta.js';
-import {videoAsset} from './media.js';
+import {videoAsset, VIDEO_PATH} from './media.js';
 import legacy from './legacy-proxy.js';
 import {storefrontEvents} from './events.js';
 import {publishedContact} from './contact.js';
@@ -65,7 +65,7 @@ async function route(req,env,url){
   return legacy.fetch(req,env,contact);
  }
  if(p==='/gros/order'){try{return await checkout(req,env,url);}catch{return json({ok:false,error:'upstream_unavailable'},503);}}
- if(p==='/gros/assets/azarbio-15s-silent.mp4')return videoAsset(req,env);
+ if(p===VIDEO_PATH||p==='/gros/assets/azarbio-15s-silent.mp4')return videoAsset(req,env);
  if(p.startsWith('/gros/assets/'))return env.ASSETS.fetch(req);
  if(p==='/'||p==='/gros'||p==='/gros/'){
   if(!['GET','HEAD'].includes(req.method))return json({ok:false,error:'method_not_allowed'},405);
