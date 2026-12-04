@@ -1,8 +1,9 @@
 # AGENTS.md — AzarBio independent storefront
-Last verified 2026-12-03. Read PROJECT_STATUS.md before any deployment.
+Last verified 2026-12-04. Read PROJECT_STATUS.md before any deployment.
 
 ## Business rules
 AzarBio is independent from Vitamor: separate brand, site, source code, Cloudflare Worker, Git branch and release process. ThannaTech is the shared CRM and inventory backend only. Do not change or deploy Vitamor or the shared CRM Worker for AzarBio frontend work.
+- Explicit owner exception 2026-12-04: complete the AzarBio-only Turnstile backend repair in the shared CRM, provided Vitamor orders/processing remain unaffected. Work from the exact active downloaded Worker, retain original Vitamor admission code, keys, assets, bindings, routes and schedules, and test both brands before release. This is not authorization for unrelated CRM/Vitamor changes or real test orders.
 - azarbio.store and www.azarbio.store: wholesale homepage; /gros remains compatible. /details is legacy retail, not part of the wholesale migration. Preserve it and existing other origin paths.
 - Wholesale codes/prices: 2500G 449 MAD; 5KG 749 MAD; 10KG 1399 MAD. Published AzarBio CRM catalog is authoritative; edit via Gestion des boutiques > AzarBio > Offres & prix then publish. Never use fixed mutable prices, invent stock, or change Vitamor's catalog.
 - Do not display or discuss shipping, delivery price, free-shipping promotions, countdowns or shipping rows on wholesale page. Initial order total is product only (zero shipping in CRM is not a promise of free shipping). Agree cost/delivery during confirmation phone call. Do not apply this rule to Vitamor or legacy retail.
@@ -29,6 +30,13 @@ AzarBio is independent from Vitamor: separate brand, site, source code, Cloudfla
 
 ## Latest deployment
 See PROJECT_STATUS.md for verified version, tests, rollback and remaining live-order verification.
+
+## Turnstile challenge contract (deployed 2026-12-04)
+- Browser code in src/challenge.js stays literal. Load the official SDK only when native CRM returns challenge_required. Use action=order, an inline responsive widget, cancellation, bounded SDK/widget waits and expiration/error handling. Keep the form values and stable event_id. Retry the same payload automatically at most once after obtaining a fresh token.
+- /gros/order accepts only a bounded string turnstile_token (maximum 2048 characters), passes it to the native AzarBio endpoint, and returns only the validated public sitekey on a genuine challenge response. Never expose a secret, store a token in browser storage, send it to analytics, bypass verification or declare success without a durable receipt.
+- Released under the explicit owner exception: azarbio-pages 4e62bb4d-2ae3-4790-b0fb-04c403bf5608 paired with CRM 5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d. A dedicated AzarBio widget permits exactly azarbio.store/www.azarbio.store. AZARBIO_TURNSTILE_SECRET_KEY/AZARBIO_TURNSTILE_SITE_KEY are separate from Vitamor's original secrets/widget. Missing AzarBio keys fail closed.
+- The shared CRM release was patched from the exact active downloaded 20b88ffd-80c3-47a2-8867-73ad5dd63784 artifact, not the stale local checkout. Original admitSubmitter remains byte-identical; two callsites use a source.brand_id dispatch, invoking the original function for every non-AzarBio source. AzarBio validates the two explicit hostnames rather than its legacy source.url hostname. Existing bindings, assets, schedules and route IDs were preserved and checked; no source URL or business data migration occurred.
+- Archive the scoped adapter in crm-patches and preserve its behavior in any future CRM integration. Never deploy the old shared checkout blindly: its source differs from production. Before shared releases, retain original Vitamor secrets/widget, compare exact production artifacts and rerun both-brand intake/idempotency/stock regressions. See PROJECT_STATUS.md for evidence and paired rollback IDs. No valid production test order or real human challenge was submitted; distinguish isolated proof from real Siteverify acceptance.
 
 ## AzarBio information footer
 - Contact telephone and all direct WhatsApp links must derive only from the published AzarBio catalog config.phone (Gestion des boutiques > AzarBio > Téléphone), via src/contact.js. No frontend fallback or hardcoded contact number. Draft edits take effect only after CRM publication; each new page request reads the catalog, with no-store HTML and no frontend deployment required. Existing open pages need reloading.

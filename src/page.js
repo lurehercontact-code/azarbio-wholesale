@@ -1,4 +1,5 @@
 import {publishedContact, whatsappUrl} from './contact.js';
+import {challengeSource} from './challenge.js';
 import { renderFooter, footerStyles, footerScript } from './footer.js';
 
 const BASE_OFFERS = {
@@ -37,7 +38,7 @@ function securityHeaders(res) {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' data: https://www.facebook.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    "default-src 'self'; img-src 'self' data: https://www.facebook.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
   );
 }
 
@@ -111,6 +112,7 @@ export default function handler(req, res, catalog) {
       .fruit-grid{grid-template-columns:repeat(6,1fr)}.opportunity{grid-template-columns:1fr 1fr 1fr}.testimonial-track{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-auto-columns:auto;overflow:visible;padding-bottom:2px}.offers{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:1/-1}.storage{grid-template-columns:repeat(3,1fr)}
     }
     ${footerStyles}
+    .az-challenge{border:1px solid var(--line);background:var(--cream);border-radius:14px;padding:14px;margin:14px 0;text-align:center;scroll-margin-bottom:150px}.az-challenge[hidden]{display:none}.az-challenge p{margin:0 0 10px;color:var(--green);font-weight:bold}.az-challenge-widget{display:flex;justify-content:center;min-height:140px}.az-challenge button{margin-top:10px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px 16px;background:#fff;color:var(--green);cursor:pointer}
   </style>
 </head>
 <body>
@@ -259,6 +261,7 @@ export default function handler(req, res, catalog) {
             <button type="submit" class="primary" id="submitBtn">أرسل طلبي — سنتصل بك للتأكيد</button>
             <p class="submit-note">سنتواصل معك هاتفياً لتأكيد الطلب.</p>
             <div class="status" id="formStatus" role="status"></div>
+            <div id="az-challenge" class="az-challenge" role="group" aria-labelledby="az-challenge-title" tabindex="-1" hidden><p id="az-challenge-title">تحقق بسيط لحماية طلبك من الرسائل المزعجة</p><div id="az-challenge-widget" class="az-challenge-widget"></div><button type="button" id="az-challenge-cancel">إلغاء التحقق والرجوع للطلب</button></div>
           </form>
         </div>
       </div>
@@ -299,6 +302,7 @@ export default function handler(req, res, catalog) {
     </div>
   </div>
 
+  <script id="azarbio-challenge-script">${challengeSource}</script>
   <script>
     (function(){
       var offers=${JSON.stringify(OFFERS)},revision=${catalog.revision},loadedAt=Date.now(),current='${first}',sending=false;
@@ -313,7 +317,7 @@ export default function handler(req, res, catalog) {
         document.getElementById('sumTotal').textContent=money(total);
       }
       function setOffer(key,scroll){if(!offers[key])return;current=key;offerInput.value=key;offerSelect.value=key;cards.forEach(function(c){c.classList.toggle('selected',c.dataset.offer===key)});updateSummary();if(scroll)document.getElementById('order').scrollIntoView({behavior:'smooth',block:'start'})}
-      cards.forEach(function(card){function choose(){setOffer(card.dataset.offer,true)}card.addEventListener('click',choose);card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}})});offerSelect.addEventListener('change',function(){setOffer(offerSelect.value,false)});
+      cards.forEach(function(card){function choose(){if(!sending)setOffer(card.dataset.offer,true)}card.addEventListener('click',choose);card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}})});offerSelect.addEventListener('change',function(){setOffer(offerSelect.value,false)});
 
 
 
@@ -336,14 +340,22 @@ async function orderEventId(data){
           data.source='AzarBio - Landing V3 Short Form';data.utm_source=params.get('utm_source')||'';data.utm_medium=params.get('utm_medium')||'';data.utm_campaign=params.get('utm_campaign')||'';data.utm_content=params.get('utm_content')||'';data.utm_term=params.get('utm_term')||'';data.landing_page=location.href;data.client_elapsed_ms=String(Date.now()-loadedAt);
           data.revision=revision;data.event_id=await orderEventId(data);['ad_id','ad_name','adset_id','adset_name','campaign_id','video_name'].forEach(function(k){data[k]=params.get(k)||''});data.referrer=document.referrer;
           Object.assign(data,track('context'));track('beginCheckout',data.offer_package);
-          var response=await fetch('/gros/order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(data)}),result={};try{result=await response.json()}catch(e){}
+          var locked=[].slice.call(form.querySelectorAll('input,select'));locked.forEach(function(el){el.disabled=true});
+          async function send(){var response=await fetch('/gros/order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(data)}),result={};try{result=await response.json()}catch(e){}return {response:response,result:result}}
+          var attempt=await send(),response=attempt.response,result=attempt.result;
+          if(!response.ok&&result.error==='challenge_required'){
+            submitBtn.textContent='كمّل التحقق لحماية طلبك';
+            data.turnstile_token=await window.AzarBioChallenge.solve(result.sitekey);
+            submitBtn.textContent='جاري تأكيد الطلب...';
+            attempt=await send();response=attempt.response;result=attempt.result;
+          }
           if(!response.ok||result.ok!==true||result.ignored||!result.order_id||!Number.isFinite(result.order_total)||result.order_total<0)throw new Error(result.error||'invalid_receipt');
           track('receipt',data,result);
           form.reset();setOffer('${first}',false);showStatus('تم تسجيل طلبك بنجاح. سنتواصل معك لتأكيد تفاصيل الطلب.','success');showPendingState();openSuccess();
         }catch(err){
           track('error',err.message,current);
-          var map={price_changed:'تبدلات العروض. عاود حمّل الصفحة باش تشوف الثمن الحالي.',invalid_name:'المرجو إدخال الاسم بشكل صحيح.',invalid_phone:'المرجو إدخال رقم هاتف صحيح.',invalid_city:'المرجو إدخال المدينة.',invalid_address:'المرجو إدخال العنوان بشكل أوضح.',invalid_business_type:'المرجو اختيار نوع النشاط.',consent_required:'خاصك تأكد أن رقم الهاتف ديالك وأنك باغي الطلب.',invalid_offer:'المرجو اختيار عرض صحيح.',duplicate_phone:'توصلنا بطلب بهذا الرقم مؤخراً وهو قيد الإنجاز. ما تحتاجش تعاود الطلب.',order_pending:'توصلنا بطلبك وهو قيد الإنجاز. ما تحتاجش تعاود إرسال طلب جديد دابا.',too_fast:'راجع معلوماتك ثم حاول من جديد.',too_many_requests:'عدد المحاولات كبير. انتظر قليلاً ثم حاول من جديد.',upstream_error:'تعذر تسجيل الطلب مؤقتاً. حاول بعد قليل.',upstream_unavailable:'تعذر الاتصال بخدمة تسجيل الطلبات حالياً.'};showStatus(map[err.message]||'تعذر تسجيل الطلب حالياً. حاول مرة أخرى بعد قليل.','error');
-        }finally{sending=false;submitBtn.disabled=false;submitBtn.textContent='أرسل طلبي — سنتصل بك للتأكيد'}
+          var map={challenge_required:"ما تأكدش التحقق. عاود إرسال نفس الطلب باش تحاول من جديد.",challenge_failed:"تعذر التحقق. عاود المحاولة بلا ما تبدل معلومات الطلب.",challenge_expired:"انتهت صلاحية التحقق. عاود المحاولة.",challenge_timeout:"سالاو مدة التحقق. عاود المحاولة.",challenge_cancelled:"تلغى التحقق. الطلب ما تأكدش؛ تقدر تعاود المحاولة.",challenge_unavailable:"خدمة التحقق ما متوفراش دابا. تأكد من الاتصال وعاود المحاولة.",price_changed:'تبدلات العروض. عاود حمّل الصفحة باش تشوف الثمن الحالي.',invalid_name:'المرجو إدخال الاسم بشكل صحيح.',invalid_phone:'المرجو إدخال رقم هاتف صحيح.',invalid_city:'المرجو إدخال المدينة.',invalid_address:'المرجو إدخال العنوان بشكل أوضح.',invalid_business_type:'المرجو اختيار نوع النشاط.',consent_required:'خاصك تأكد أن رقم الهاتف ديالك وأنك باغي الطلب.',invalid_offer:'المرجو اختيار عرض صحيح.',duplicate_phone:'توصلنا بطلب بهذا الرقم مؤخراً وهو قيد الإنجاز. ما تحتاجش تعاود الطلب.',order_pending:'توصلنا بطلبك وهو قيد الإنجاز. ما تحتاجش تعاود إرسال طلب جديد دابا.',too_fast:'راجع معلوماتك ثم حاول من جديد.',too_many_requests:'عدد المحاولات كبير. انتظر قليلاً ثم حاول من جديد.',upstream_error:'تعذر تسجيل الطلب مؤقتاً. حاول بعد قليل.',upstream_unavailable:'تعذر الاتصال بخدمة تسجيل الطلبات حالياً.'};showStatus(map[err.message]||'تعذر تسجيل الطلب حالياً. حاول مرة أخرى بعد قليل.','error');
+        }finally{if(typeof data!=='undefined')delete data.turnstile_token;if(typeof locked!=='undefined')locked.forEach(function(el){el.disabled=false});window.AzarBioChallenge.clear();sending=false;submitBtn.disabled=false;if(!successModal.classList.contains('show'))submitBtn.focus();submitBtn.textContent='أرسل طلبي — سنتصل بك للتأكيد'}
       });
       updateSummary();
     })();

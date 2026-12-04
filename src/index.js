@@ -32,15 +32,22 @@ async function checkout(req,env,url){
  if(!CODES.has(b.offer_package)||!Number.isSafeInteger(b.revision)||! /^[A-Za-z0-9_-]{8,100}$/.test(b.event_id||''))return json({ok:false,error:'invalid_offer'},400);
  if(typeof b.name!=='string'||b.name.trim().length<2||typeof b.city!=='string'||b.city.trim().length<2||typeof b.phone!=='string')return json({ok:false,error:'invalid_request'},400);
  if(b.consent_order!=='yes')return json({ok:false,error:'consent_required'},400);
+ if(b.turnstile_token!==undefined&&(typeof b.turnstile_token!=='string'||b.turnstile_token.length>2048))return json({ok:false,error:'invalid_challenge'},400);
  const c=await catalog(env);
  // Do not reject an old revision at the gateway: native checkout validates
  // revision for new orders and replays existing durable receipts on retry.
  const payload={name:b.name,phone:b.phone,city:b.city,address:'',items:[{offer_package:b.offer_package,count:1}],event_id:b.event_id,revision:b.revision,capture_mode:'order',notes:'AzarBio · commande de gros',...Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term','ad_id','ad_name','adset_id','adset_name','campaign_id','video_name','referrer','landing_page'].map(k=>[k,String(b[k]||'').slice(0,500)]))};
  payload.session_id=typeof b.session_id==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(b.session_id)?b.session_id:'';
+ if(b.turnstile_token)payload.turnstile_token=b.turnstile_token;
  const headers=new Headers({'Content-Type':'application/json','Accept':'application/json','Origin':CRM});
  for(const k of ['cookie','user-agent','cf-connecting-ip']){const v=req.headers.get(k);if(v)headers.set(k,v);}
  const r=await env.CRM.fetch(new Request(CRM+'/api/storefront/azarbio/checkout',{method:'POST',headers,body:JSON.stringify(payload)}));
  let j;try{j=await r.json();}catch{return json({ok:false,error:'upstream_error'},502);}
+ if(!r.ok&&j.error==='challenge_required'){
+  if(r.status===403&&typeof j.sitekey==='string'&&/^[A-Za-z0-9_-]{3,100}$/.test(j.sitekey))return json({ok:false,error:'challenge_required',sitekey:j.sitekey},403);
+  return json({ok:false,error:'challenge_unavailable'},503);
+ }
+ if(!r.ok&&j.error==='challenge_unavailable')return json({ok:false,error:'challenge_unavailable'},503);
  if(!r.ok||j.ok!==true||typeof j.order_id!=='string'||!j.order_id||!Number.isFinite(j.order_total)||j.order_total<0)return json({ok:false,error:r.status===409&&b.revision!==c.revision?'price_changed':j.error==='duplicate_phone'?'duplicate_phone':j.error==='Téléphone marocain invalide'?'invalid_phone':j.error==='Article invalide'?'invalid_offer':r.status===429?'too_many_requests':'upstream_error'},r.ok?502:r.status);
  const out=json({ok:true,order_id:j.order_id,order_total:j.order_total,event_id:b.event_id,duplicate:j.duplicate===true});
  const cookies=r.headers.getSetCookie?.()||[];
