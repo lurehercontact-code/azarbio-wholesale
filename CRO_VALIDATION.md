@@ -11,9 +11,9 @@ Version candidate validée localement ; publication en attente. Référence init
 | src/video.js, assets MP4/WebP | Décodage complet FFmpeg, lecteur navigateur réel, visibilité et commandes | 15 s, H.264 512×910, 450 images, fast-start ; lecture silencieuse/manuelle et pause hors écran fonctionnent. VM : économie de données, mouvement réduit, refus autoplay. Aucun événement marketing vidéo. |
 | src/page.js | Relecture du contenu et des preuves disponibles | Témoignages/portraits retirés de l'affichage, faute de preuve d'accord et d'authenticité ; composition exacte non affirmée. Pas de condition commerciale, promesse de rentabilité ou mention de livraison ajoutée. |
 | src/footer.js, src/contact.js | Six dialogues, deux langues ; destinations en fixture et test de publication CRM isolée | Fonctionnels ; coordonnées exclusivement issues du téléphone AzarBio publié. Fichiers inchangés. |
-| Checkout/Turnstile/tracking | 36 tests ; CRM natif avec SQLite mémoire, trois reçus et reprises ; tests navigateur isolés | Tous passent. Expiration sans Lead, récupération 5 kg : un Lead 749 ; réponse perdue 10 kg puis reprise : un Lead 1 399. Reçus navigateur simulés, transport publicitaire bloqué. Aucun achat/Lead réel envoyé. |
+| Checkout/Turnstile/tracking | 39 tests ; CRM natif avec SQLite mémoire, trois reçus et reprises ; tests navigateur isolés | Tous passent. Expiration sans Lead, récupération 5 kg : un Lead 749 ; réponse perdue 10 kg puis reprise : un Lead 1 399. Reçus navigateur simulés, transport publicitaire bloqué. Aucun achat/Lead réel envoyé. |
 | Mobile/desktop | Viewports 320×740, 390×844, 1366×900 | Aucun débordement observé ; Hero/produit/prix/CTA au premier écran mobile ; WhatsApp au-dessus de la barre fixe. Captures mobile et desktop visibles dans la conversation. |
-| Sources sensibles | Comparaison à a94813d, hors fins de ligne | index, tracking, challenge, events, contact, footer, legacy-proxy, page-meta et wrangler inchangés. /details et le CRM partagé ne sont pas modifiés. |
+| Sources sensibles | Comparaison à a94813d, hors fins de ligne | tracking, challenge, events, contact, footer, legacy-proxy, page-meta et wrangler inchangés ; index.js ne diffère que par un import et le routage du seul MP4, hors logique checkout/sécurité. /details et le CRM partagé ne sont pas modifiés. |
 
 ## Audio et contenu restant à valider
 
@@ -34,3 +34,8 @@ CLS local observé : **0**. LCP mobile local très variable avant (108 à 3 016 
 La version silencieuse dispose des contrôles locaux nécessaires ; pas de blocage technique constaté. Cela ne constitue pas une validation globale des campagnes publicitaires. Publier uniquement azarbio-pages par version upload puis déploiement gardé ; ne modifier aucun Worker CRM/Vitamor. Retour arrière frontend uniquement vers **4e62bb4d-2ae3-4790-b0fb-04c403bf5608**. Le CRM doit rester **5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d**.
 
 Les résultats effectifs de publication seront consignés ci-dessous et dans PROJECT_STATUS.md. Les preuves techniques et sauvegardes sont locales dans cro-evidence, hors dépôt public ; aucune donnée client, clé ni SQL de production n'y est ajoutée au dépôt.
+
+
+## Correction de lecture partielle MP4
+
+Le contrôle en production de la première version CRO a détecté une réponse 200 intégrale à Range, [limitation documentée des assets Cloudflare](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests). La version corrective ajoute src/media.js et seulement son import/routage dans index.js : flux partiels 206, longueurs exactes, plages ouvertes/suffixes, 416, validateurs If-Range et HEAD. Trois tests supplémentaires passent, soit 39/39. Aucune autre route ni logique CRM/checkout/tracking n'est modifiée. Le test sur un iPhone réel reste NON VÉRIFIÉ ; ne pas le déduire des sondes HTTP.
