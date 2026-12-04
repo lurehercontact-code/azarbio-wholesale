@@ -1,6 +1,11 @@
 # AGENTS.md — AzarBio independent storefront
 Last verified 2026-12-04. Read PROJECT_STATUS.md before any deployment.
 
+## Codex approval workflow
+- Continue without additional owner confirmation for reversible work within the authorized AzarBio project: read the project files, edit code or documentation in scope, run local tests with synthetic data, and prepare a local preview. Follow all sandbox and tool approval requirements; do not request broader permissions as a shortcut.
+- If a step is blocked, finish independent work first and group the remaining decisions into one short request where possible. State what would change, the affected environment, the risk, and the available rollback. Report changes, tests actually run, and any remaining checks at the end.
+- Stop and obtain specific owner approval before a production deploy or rollback, a merge into a production or default branch, a real order or conversion test, a production data/schema or configuration change, a DNS/secret/permissions change, an irreversible deletion, a price or advertising change, or work outside the approved project. Do not touch Vitamor or the shared CRM without a separate, explicit, scoped owner authorization. This section does not relax any existing release gate or grant standing permission for an exception.
+
 ## Business rules
 AzarBio is independent from Vitamor: separate brand, site, source code, Cloudflare Worker, Git branch and release process. ThannaTech is the shared CRM and inventory backend only. Do not change or deploy Vitamor or the shared CRM Worker for AzarBio frontend work.
 - Explicit owner exception 2026-12-04: complete the AzarBio-only Turnstile backend repair in the shared CRM, provided Vitamor orders/processing remain unaffected. Work from the exact active downloaded Worker, retain original Vitamor admission code, keys, assets, bindings, routes and schedules, and test both brands before release. This is not authorization for unrelated CRM/Vitamor changes or real test orders.
