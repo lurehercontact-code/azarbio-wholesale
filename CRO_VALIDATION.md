@@ -1,11 +1,11 @@
-# AzarBio CRO phase 2 — résultat à valider avant publication
+# AzarBio CRO phase 2 — résultat publié et vérifié
 
-**Statut : candidat local réalisé et testé ; NON DÉPLOYÉ.** Le son a été approuvé par le propriétaire : « Son naturel satisfaisant, sans paroles ». Restent la validation visuelle et l'accord explicite de publication. Aucun push ni fusion.
+**Statut : PUBLIÉ avec accord explicite du propriétaire.** Version 0844ce8f-701b-459a-b14b-eb883658e2dc, activée à 100% le 2026-12-04 à 22:58 UTC ; contrôle final le 2026-12-05. Son et rendu approuvés avant publication. Aucun déploiement Vitamor/CRM ni fusion sur main.
 
 - Mission : [issue #9](https://github.com/lurehercontact-code/azarbio-wholesale/issues/9).
 - Branche locale : codex/cro-phase2-20261204. Code applicatif : **cbf1cf6ba0eb592d346bebb7f0db0ec1186d1d5c**.
 - Instructions distantes de721b1 intégrées par rebase en conservant la restauration locale (0ad9805). Les instructions permanentes du propriétaire restent dans AGENTS.md du projet et dans le fichier global actif.
-- Production inchangée : azarbio-pages **5ecd6bd9-0c73-401f-876d-f5e3712ca5bf** ; CRM **5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d**.
+- Production phase 2 : azarbio-pages **0844ce8f-701b-459a-b14b-eb883658e2dc** ; CRM inchangé **5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d**. Retour arrière AzarBio seul : **5ecd6bd9-0c73-401f-876d-f5e3712ca5bf**.
 - Aperçu interactif local : http://127.0.0.1:4321/?preview=phase2 (commandes fictives et SDK publicitaires neutralisés).
 - Captures/galerie : dossier local phase2-evidence/captures et phase2-evidence/REVIEW.html, hors dépôt public. Cinq pages complètes : 320, 390, 430, 768 et 1366 px ; Hero mobile/desktop, vidéo pause/lecture et son activé/coupé. Les captures montrent les polices chargées ; la dernière correction de chargement est contrôlée séparément sans changer le rendu chargé.
 
@@ -17,7 +17,7 @@
 | Identité — src/cro-styles.js, polices locales | Palette conservée, Tajawal 400/500/700 WOFF2 locale, titres centrés, textes lisibles, boutons ≥44 px, cartes harmonisées, formulaire sans effet 3D lourd, grille calculateur équilibrée. | Six WOFF2 (57 048 octets) et [licence SIL OFL](https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/OFL.txt) conservée. Aucun appel Google Fonts au chargement. |
 | Vidéo — src/video.js | Titre/sous-titre centrés au-dessus sur mobile/desktop, lecteur 512×910 à largeur 280–320 px sans recadrage ; contrôles en superposition, aucun bloc vide sous le lecteur. Play/Pause central, volume avec libellé/aria-pressed, durée et erreurs seulement si nécessaires. | Lecture réelle readyState=4, durée 15 s ; pause, unmute/mute, opacité du bouton pendant lecture, centrage et pause hors écran contrôlés. Mouvement réduit, data saver, refus autoplay et annulation normale testés. |
 | Son naturel — média approuvé | Extraction stéréo du bruit original, filtrage/atténuation de bruit et limitation ; aucune musique, voix off ou bruit fabriqué. Original conservé privé ; flux H.264 copié sans réencodage. | Source SHA original vérifié ; propriétaire a écouté et approuvé le MP4 nettoyé. Décodage complet H.264/AAC/450 images ; moov avant mdat. RMS 0.0978, pic 0.7088, aucun échantillon PCM écrêté ; décalage d'enveloppe estimé 30 ms. L'assistant ne revendique pas une écoute physique au casque. |
-| Média — src/media.js, src/index.js | Nouvelle route exacte /gros/assets/azarbio-15s-natural.mp4, taille/SHA mis à jour ensemble ; ancien fichier silencieux et sa route conservés pour les pages déjà ouvertes. | Vrais octets du média dans le Worker compilé, sur les deux noms d'hôte : plages ouvertes/suffixes, 206, 416, HEAD et If-Range. Les vérifications réseau de la nouvelle route en production attendent la publication autorisée. |
+| Média — src/media.js, src/index.js | Nouvelle route exacte /gros/assets/azarbio-15s-natural.mp4, taille/SHA mis à jour ensemble ; ancien fichier silencieux et sa route conservés pour les pages déjà ouvertes. | Vrais octets du média dans le Worker compilé, sur les deux noms d'hôte : plages ouvertes/suffixes, 206, 416, HEAD et If-Range. Vérifications réseau publiques sur les deux domaines réussies : empreintes exactes, 206, 416, HEAD et If-Range ; original privé 404. |
 | Témoignages / composition — src/page.js | Quatre photos et citations originales a94813d rétablies avant formulaire. Composition/FAQ originales conservées. Défilement manuel au clavier, sans carrousel automatique. | Textes exacts et empreintes des quatre photos identiques ; six fruits présents ; photos décodées dans l'aperçu. Aucun témoignage inventé, aucun contenu commercial approuvé retiré. |
 | Offres / calculateur | Trois offres, meilleur prix/kg calculé et coût/50g ; CTA synchronisés. Revente et emballage modifiables, hypothèses raccourcies mais conservées. | 5 kg : 100 unités théoriques, CA 1 500 DH, coût 829 DH, marge brute estimée 671 DH. Valeurs vides, négatives et décimales testées ; aucune promesse de bénéfice. |
 | Parcours / footer | Hero → vidéo → offres → calculateur/usages → composition/photo → témoignages → formulaire court → FAQ/footer. Téléphone publié CRM et six rubriques AR/FR conservés. | Cinq largeurs contrôlées, aucun débordement des contrôles visibles ni collision avec WhatsApp/sticky. Six dialogues testés en arabe/français ; aucune erreur console capturée. |
@@ -51,7 +51,7 @@ Le premier candidat avec font-display:swap produisait un CLS de 0,234. Corrigé 
 
 Relevés en lecture seule : mêmes versions actives avant/après, six routes avec leurs identifiants inchangées, catalogues AzarBio révision 3 et Vitamor révision 12/configs/offres identiques hors disponibilité vivante. Réglages/bindings/tâches du CRM inchangés. Empreintes store.js/store.css Vitamor identiques à la dernière preuve vérifiée du même Worker. Aucun changement Vitamor, CRM, /details, prix, stock, commandes, clients, DNS, secrets, permissions, campagnes ou budget. Pas de push ni fusion.
 
-**GO technique pour proposer ce candidat à validation. Pas de publication autorisée à ce stade.** Attendre l'accord visuel/publication du propriétaire. Publier ensuite seulement azarbio-pages, garder le CRM inchangé, vérifier les nouvelles URLs média et 206/416/HEAD/If-Range sur les deux hosts et les catalogues après bascule. Retour arrière frontend uniquement vers **5ecd6bd9-0c73-401f-876d-f5e3712ca5bf**, version actuelle relevée et sauvegarde de référence existante ; jamais de rollback CRM pour cette mission.
+**GO pour la publication CRO : accord reçu, publication effectuée et vérifiée.** Seul azarbio-pages a été activé, version 0844ce8f-701b-459a-b14b-eb883658e2dc. CRM inchangé ; URLs média, 206/416/HEAD/If-Range, contacts et catalogues vérifiés sur les deux domaines. Retour arrière frontend uniquement vers **5ecd6bd9-0c73-401f-876d-f5e3712ca5bf**, sauvegarde locale conservée ; jamais de rollback CRM pour cette mission.
 
 Preuves locales hors Git : phase2-evidence/{ISSUE_9.md,production-before.json,production-after-readonly.json,candidate-result.json,audio-approval.json,audio-analysis.json,responsive.json,performance-visible-mobile.json,performance-visible-desktop.json,REVIEW.html,captures/}. L'original audio, modèles et transcriptions restent privés ; seul l'extrait expressément approuvé appartient au candidat public.
 
@@ -105,7 +105,7 @@ Le contrôle en production de la première version CRO a détecté une réponse 
 Le binding Assets peut omettre Content-Length en interne : la taille/SHA du fichier approuvé sont donc vérifiés par les tests et servent de repli au calcul des plages. Le quatrième test média couvre ce cas réel ; total 40/40.
 
 
-## Résultat final publié
+## Historique — résultat phase 1 publié
 
 **GO pour cette publication CRO silencieuse.** Version active 5ecd6bd9-0c73-401f-876d-f5e3712ca5bf ; application 0626f783cf3e74800c89294ecd8dfe312b03ac9e. Le CRM demeure 5dc7dfe9-54ed-445e-a4c1-c2a51f18ff9d. Retour arrière AzarBio seul vers 4e62bb4d-2ae3-4790-b0fb-04c403bf5608, sans rollback CRM.
 
@@ -116,9 +116,18 @@ Le binding Assets peut omettre Content-Length en interne : la taille/SHA du fich
 
 Les limites ci-dessus restent ouvertes : écoute/validation ASMR, preuves et accords clients, composition, iPhone/Safari et Chrome physiques, Lighthouse/CWV terrain, vraie commande/challenge en production, réception des plateformes et évolution réelle du taux de conversion. La publication n'est pas une validation générale des campagnes publicitaires.
 
-## Restauration commerciale autorisée — préparée localement, NON DÉPLOYÉE
+## Historique — restauration préparée avant la phase 2 (désormais publiée)
 - Le propriétaire a confirmé que les témoignages/photos/textes et la liste de fruits étaient déjà approuvés. Leur retrait CRO est annulé localement. Les quatre témoignages (balisage, photos et citations) et la section des six fruits sont restaurés à l’identique depuis a94813d ; FAQ de composition rétablie.
 - La règle permanente est inscrite une seule fois dans AGENTS.md du projet et dans le fichier global actif, avec un périmètre exclusivement AzarBio. L’ancienne consigne contradictoire de retrait est remplacée. Ne pas supprimer/masquer/modifier ces contenus sans accord explicite ; signaler les doutes.
 - Production inchangée : azarbio-pages 5ecd6bd9-0c73-401f-876d-f5e3712ca5bf. Aucun déploiement, push, fusion, changement CRM/Vitamor, prix, stock, commande ou tracking. La publication de cette restauration attend l’accord explicite du propriétaire.
 
 - Validation locale de la restauration : 40/40 tests, compilation à blanc, sections du HTML compilé strictement identiques à a94813d et quatre photos identiques octet pour octet. Mobile 390 / desktop 1366 contrôlés : photos décodées, six fruits visibles, pas de débordement horizontal ni d’erreur console capturée. Checkout, tracking, Turnstile, contacts, vidéo/Range, configuration Worker et proxy /details inchangés en source. Règle présente une seule fois dans chaque AGENTS.md actif (global et projet). Aucun déploiement ni envoi de commande réelle.
+
+## Résultat de publication phase 2 — état actuel
+
+GO pour cette publication CRO autorisée : **0844ce8f-701b-459a-b14b-eb883658e2dc**, 100%. Les validations antérieures en attente sont levées pour le son, le rendu et la restauration commerciale. La section historique phase 1 ne doit pas être interprétée comme une demande de nouvelle approbation de ces contenus.
+
+- 45/45 tests, 24 redirections HTTP, 12 vérifications HTTPS, 28 enregistrements de contrôle média/polices réussis. Le module index.js réellement publié correspond octet pour octet au bundle testé (SHA256 1d370dfaaa7305d62e5819c2afc67e4e434dc903ebe1f3dc6a777abe84705b72).
+- Navigateur public mobile/desktop, lecture/pause/son, photos restaurées, contact bilingue et absence d'erreur console capturée vérifiés. Captures production-mobile-hero.jpg, production-desktop-hero.jpg et production-mobile-video.jpg dans phase2-evidence/captures.
+- CRM/version/réglages/tâches, six routes/identifiants, catalogues 3/12 et fichiers Vitamor inchangés. Devis et rejets avant admission des téléphones invalides vérifiés ; aucune commande réelle ni conversion de test envoyée.
+- Retour arrière frontend AzarBio uniquement : 5ecd6bd9-0c73-401f-876d-f5e3712ca5bf. Pas de rollback CRM. Les limites terrain, téléphone physique, vrai challenge/checkout de production et ingestion publicitaire restent NON VÉRIFIÉES ; CAPI livré différé.
