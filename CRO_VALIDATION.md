@@ -1,5 +1,7 @@
 # AzarBio CRO phase 2 — résultat publié et vérifié
 
+Mise à jour frontend du 2026-12-05 : logo officiel publié avec accord explicite du propriétaire, version **55c884f1-bfdc-4d8f-bcc2-50ac604c7cc4**, application **22e3523**. Largeurs 185–190px mobile / 250px desktop, badge à gauche ; CRO phase 2 préservé. Tests 45/45 et contrôles publics réussis ; Vitamor/CRM inchangés. Rollback frontend seul vers **0844ce8f-701b-459a-b14b-eb883658e2dc**. Voir PROJECT_STATUS.md pour l'état actif ; les versions ci-dessous décrivent la publication phase 2 antérieure.
+
 **Statut : PUBLIÉ avec accord explicite du propriétaire.** Version 0844ce8f-701b-459a-b14b-eb883658e2dc, activée à 100% le 2026-12-04 à 22:58 UTC ; contrôle final le 2026-12-05. Son et rendu approuvés avant publication. Aucun déploiement Vitamor/CRM ni fusion sur main.
 
 - Mission : [issue #9](https://github.com/lurehercontact-code/azarbio-wholesale/issues/9).
