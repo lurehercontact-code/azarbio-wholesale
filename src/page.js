@@ -93,7 +93,7 @@ export default function handler(req, res, catalog) {
     .ticker b{color:#ffe49a}
     @keyframes tickerScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(33.333333%,0,0)}}
     .brandrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
-    .brand{display:flex;align-items:center;gap:9px;text-decoration:none}.mark{width:42px;height:42px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;font-size:21px}.brand b{display:block;color:var(--green);font-size:22px;line-height:1}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .brand{display:block;flex:0 0 auto;width:190px;text-decoration:none}.brand-logo{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1129/399;object-fit:contain}
     .wholesale-pill{background:var(--gold2);color:#6c4b08;border:1px solid #efd58d;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:700}
     .hero{padding:3px 0 26px;min-width:0}.hero-grid{display:grid;gap:14px;min-width:0}.hero-grid>*{min-width:0}.hero-copy{padding:7px 2px 0}.kicker{display:inline-flex;align-items:center;gap:6px;background:var(--green3);color:var(--green);border:1px solid #d3e8da;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700}
     h1{font-size:clamp(34px,10vw,62px);line-height:1.12;margin:10px 0 10px;color:var(--green);letter-spacing:-.7px}.gold{color:#a5771c}
@@ -136,7 +136,7 @@ export default function handler(req, res, catalog) {
   </div>
 
   <header class="wrap brandrow">
-    <a class="brand" href="#top" aria-label="AzarBio"><span class="mark">A</span><span><b>AzarBio</b><small>Fruits lyophilisés · Grossiste</small></span></a>
+    <a class="brand" href="#top" aria-label="AzarBio"><img class="brand-logo" src="/gros/assets/azarbio-logo-header.webp" width="1129" height="399" alt="AzarBio — Fruits lyophilisés en gros" decoding="async"></a>
     <span class="wholesale-pill">عرض خاص بالتجار</span>
   </header>
 

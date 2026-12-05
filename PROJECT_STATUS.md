@@ -1,6 +1,12 @@
 # AzarBio independent — PROJECT_STATUS
 Updated 2026-12-05 (UTC). Historical sections below describe their own release state; the phase 2 section is authoritative.
 
+## Local candidate — official header logo (not published)
+- Official owner-supplied WebP copied byte-for-byte to public/gros/assets/azarbio-logo-header.webp (44,224 bytes; SHA256 3dcfd53fd46cda9119ff290583413e5bc42763b31f7a0940b377a22411551702). Replaces the old A/text lockup only. Widths: 185px below 360px, 190px mobile, 250px from 760px; original proportions/artwork preserved and image space reserved.
+- Original badge retained on the left, wrapping naturally on small phones. Real isolated browser checked at 320/390/768/1366: correct measured widths, no overlap/overflow, loaded image and working #top anchor; no captured console errors. Captures and evidence are local in logo-evidence outside the repository.
+- 45/45 tests passed, dry-run compiled and actual generated inline scripts parsed. Entire page source from <main> onward matches the preceding release, and protected gateway/security/tracking/video/footer/contact/config files are unchanged. No Vitamor/shared CRM changes or production test orders.
+- Local preparation only: no publication or push for this candidate. Production remains the phase 2 version below. Await explicit owner approval for any deployment.
+
 ## Current production — CRO phase 2 published and verified
 - Owner explicitly approved the reviewed result and frontend-only publication with "ok". Published 2026-12-04 at 22:58 UTC: azarbio-pages **0844ce8f-701b-459a-b14b-eb883658e2dc at 100%**. Application commit cbf1cf6ba0eb592d346bebb7f0db0ec1186d1d5c; approved candidate 90c17dd4fffaae5acde96a32628b365cd88ff24e. Issue #9 implemented. Source branch codex/cro-phase2-20261204; independent production reference cloudflare-independent-20261203. No legacy main merge.
 - Original four testimonials/photos/quotes and six fruits/FAQ from a94813d restored and preserved. Hero, B2B copy, offer hierarchy, local Tajawal fonts, calculator, mobile spacing and centered video/overlay controls implemented. Published CRM contacts, bilingual footer, checkout/security/tracking and /details preserved.
